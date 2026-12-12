@@ -9,6 +9,20 @@ const PQ = {
   clientes: [['Cada no', 'te acerca a un sí', ''], ['Cobra', 'lo que vales', ''], ['Constancia', 'convierte a desconocidos en clientes', ''], ['RUNMODE', 'se construye mensaje a mensaje', '']],
   ia: [['Aprende lo que', 'otros no se atreven', ''], ['Experta no es quien lo sabe todo', 'sino quien lo mide', ''], ['Hoy una lección', 'mañana una ventaja', '']]
 };
+const MARQ = {
+  hoy: ['Fuerte', 'Constante', 'Imparable', 'Radiante', 'Disciplinada', 'Libre'],
+  dieta: ['Nutrida', 'Ligera', 'Con energía', 'Sin culpa', 'Constante'],
+  gym: ['Más fuerte', 'Un set más', 'Glúteo', 'Progreso', 'Sin excusas'],
+  plan: ['Bali 12 enero', 'Organizada', 'Con plan', 'Imparable'],
+  sueno: ['Descansa', 'Recarga', 'Duerme', 'Despierta temprano'],
+  clientes: ['RUNMODE', 'Cada mensaje cuenta', 'Constancia', 'Cobra lo que vales'],
+  ia: ['Experta en IA', 'Aprende', 'Construye', 'Evalúa', 'Domina']
+};
+function marq(tab) {
+  const w = MARQ[tab]; if (!w) return '';
+  const row = w.map(x => `<span>${esc(x)}</span><i></i>`).join('');
+  return `<div class="marq" aria-hidden="true"><div class="marq-in">${row}${row}${row}${row}</div></div>`;
+}
 const PQ_STYLE = ['inv', 'big', 'line', 'big', 'inv'];
 function pqPick(tab, slot) {
   const l = PQ[tab]; if (!l) return '';
@@ -24,14 +38,26 @@ function luxeInject() {
   const top = main.querySelector('header.top');
   if (tab === 'hoy') {
     const wb = main.querySelector('.wrapbanner');
-    if (top) top.insertAdjacentHTML('afterend', pqPick('hoy', 0));
+    if (top) top.insertAdjacentHTML('afterend', marq('hoy') + pqPick('hoy', 0));
     if (wb) wb.insertAdjacentHTML('beforebegin', pqPick('hoy', 2));
     main.insertAdjacentHTML('beforeend', pqPick('hoy', 4));
+    luxeReveal(main);
     return;
   }
-  if (top) top.insertAdjacentHTML('afterend', pqPick(tab, 0));
+  if (top) top.insertAdjacentHTML('afterend', marq(tab));
   main.insertAdjacentHTML('beforeend', pqPick(tab, 1));
+  luxeReveal(main);
 }
 ACT.pqn = () => { ui.pqn = (ui.pqn || 0) + 1; render(); };
 const _renderBase = render;
 render = function () { _renderBase(); luxeInject(); };
+
+let rvObs = null;
+function luxeReveal(main) {
+  if (!('IntersectionObserver' in window)) return;
+  rvObs = rvObs || new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); rvObs.unobserve(e.target); } }), { rootMargin: '0px 0px -8% 0px' });
+  main.querySelectorAll('.card, .tile, .pq, .scorehero, .ahora, .wrapbanner').forEach((el, i) => {
+    if (el.getBoundingClientRect().top < innerHeight * 0.95) return;
+    el.classList.add('rv'); rvObs.observe(el);
+  });
+}

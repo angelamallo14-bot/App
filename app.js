@@ -525,7 +525,7 @@ function applyTheme() {
   const t = S.settings.theme;
   const dark = t === 'dark' || (t === 'auto' && matchMedia('(prefers-color-scheme: dark)').matches);
   document.documentElement.dataset.theme = dark ? 'dark' : 'light';
-  const m = $('meta[name=theme-color]'); if (m) m.content = dark ? '#0e0c0b' : '#e9e3da';
+  const m = $('meta[name=theme-color]'); if (m) m.content = dark ? '#150d11' : '#f6e9e6';
 }
 
 /* ---------- toast ---------- */
