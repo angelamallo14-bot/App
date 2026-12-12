@@ -6,21 +6,36 @@
 
 const KEY = 'miplan.v1';
 const DEFAULTS = () => ({
-  settings: { kcal: 2200, prot: 105, theme: 'auto' },
+  settings: { kcal: 2200, prot: 105, theme: 'auto', name: '' },
   plan: {},   // plan['2026-12-12'] = { desayuno:'d1', comida:'c3', ... }
   day: {},    // day['2026-12-12'] = { done:{slot:{k,p}}, free:[{id,t,k,p}] }
   logs: {},   // logs[ejercicio] = [{d:'2026-12-12', w:60}]
-  shop: {}    // shop['2026-12-07|pollo'] = true
+  shop: {},   // shop['2026-12-07|pollo'] = true
+  items: [],  // agenda: {id,kind:'ev'|'task',t,d,time,cat,done}
+  bali: { date: '2027-01-12', checks: {}, extra: [], pack: {} },
+  board: BOARD_SEED(),
+  sleep: { tWake: '08:30', curWake: '11:00', need: 8, iw: null, lastAdv: '', log: {}, routine: {} },
+  alarm: { time: '08:30' },
+  leads: [],
+  crm: { pitch: '', goal: 5, contacts: {} },
+  bw: [],     // peso corporal [{d,w}]
+  habits: {}  // habits['2026-12-12'] = {agua:true,...}
 });
+const MERGE_KEYS = ['settings', 'bali', 'sleep', 'alarm', 'crm'];
+function mergeState(raw) {
+  const d = DEFAULTS(), out = { ...d, ...raw };
+  for (const k of MERGE_KEYS) out[k] = { ...d[k], ...((raw && raw[k]) || {}) };
+  return out;
+}
 
 let S = load();
-const ui = { tab: 'dieta', date: iso(new Date()), gymDay: null, gymView: 'rutina', chart: null, openMeal: null, pending: null, shopWeek: 0 };
+const ui = { os: /iPhone|iPad|iPod/.test(navigator.userAgent) ? 'ios' : 'android', tab: 'hoy', dietView: 'menu', keep: {}, calMonth: '', selDay: '', planView: 'agenda', formKind: 'ev', formCat: 'yo', crmFilter: 'all', openLead: null, showLeadForm: false, balaView: 'lista', date: iso(new Date()), gymDay: null, gymView: 'rutina', chart: null, openMeal: null, pending: null, shopWeek: 0 };
 
 /* ---------- utilidades ---------- */
 function load() {
   try {
     const raw = JSON.parse(localStorage.getItem(KEY));
-    if (raw) { const d = DEFAULTS(); return { ...d, ...raw, settings: { ...d.settings, ...(raw.settings || {}) } }; }
+    if (raw) return mergeState(raw);
   } catch (e) { /* sin acceso a localStorage */ }
   return DEFAULTS();
 }
@@ -278,8 +293,8 @@ function agoText(d) {
 const kgText = w => `${String(w).replace('.', ',')} kg`;
 
 /* ---------- gráfica (SVG sin librerías) ---------- */
-function chartSVG(exId) {
-  const pts = (S.logs[exId] || []).map(l => ({ t: fromIso(l.d).getTime(), w: l.w, d: l.d }));
+function chartSVG(exId, series, unit = 'kg') {
+  const pts = (series || S.logs[exId] || []).filter(l => l.w > 0).map(l => ({ t: fromIso(l.d).getTime(), w: l.w, d: l.d }));
   if (!pts.length) return `<div class="empty">Todavía no hay pesos de este ejercicio.<br>Anótalos en la rutina y verás aquí tu progreso 💪</div>`;
   const W = 340, H = 190, L = 34, R = 14, Tp = 16, B = 28;
   const ws = pts.map(p => p.w);
@@ -299,7 +314,7 @@ function chartSVG(exId) {
     ? `<text x="${L}" y="${H - 8}" class="gt">${dl(pts[0].d)}</text><text x="${W - R}" y="${H - 8}" class="gt" text-anchor="end">${dl(pts[pts.length - 1].d)}</text>`
     : `<text x="${X(t0)}" y="${H - 8}" class="gt" text-anchor="middle">${dl(pts[0].d)}</text>`;
   const last = pts[pts.length - 1];
-  const lab = `<text x="${Math.min(X(last.t), W - R - 4)}" y="${Y(last.w) - 11}" class="gv" text-anchor="end">${String(last.w).replace('.', ',')} kg</text>`;
+  const lab = `<text x="${Math.min(X(last.t), W - R - 4)}" y="${Y(last.w) - 11}" class="gv" text-anchor="end">${String(last.w).replace('.', ',')} ${unit}</text>`;
   return `<svg viewBox="0 0 ${W} ${H}" class="chart" role="img" aria-label="Evolución del peso">
     <defs><linearGradient id="cg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--pri)" stop-opacity=".35"/><stop offset="1" stop-color="var(--pri)" stop-opacity="0"/></linearGradient></defs>
     ${grid}${area}<path d="${line}" class="cl"/>${dots}${lab}${xl}</svg>`;
@@ -309,6 +324,10 @@ function chartSVG(exId) {
    RENDER
    ========================================================= */
 const ICONS = {
+  hoy: '<svg viewBox="0 0 24 24"><path d="M4 11l8-7 8 7v8a1 1 0 0 1-1 1h-4v-5H9v5H5a1 1 0 0 1-1-1z"/></svg>',
+  plan: '<svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="15" rx="3"/><path d="M4 10h16M9 3v4M15 3v4"/></svg>',
+  sueno: '<svg viewBox="0 0 24 24"><path d="M20 14.500A8 8 0 0 1 9.500 4 8 8 0 1 0 20 14.500Z"/></svg>',
+  clientes: '<svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.200"/><path d="M3.500 19c.6-3.200 3-5 5.500-5s4.900 1.800 5.500 5M16 5.500a3 3 0 0 1 0 5.500M17.500 14.300c1.800.6 2.800 2.200 3 4.700"/></svg>',
   dieta: '<svg viewBox="0 0 24 24"><path d="M12 8c-2-2.500-7-1.500-7 3.500 0 4 2.500 8.500 5 8.500 1 0 1.500-.5 2-.5s1 .5 2 .5c2.500 0 5-4.500 5-8.500C19 6.500 14 5.500 12 8Z"/><path d="M12 8c0-2 1-4 3-5"/></svg>',
   gym: '<svg viewBox="0 0 24 24"><path d="M7 7v10M17 7v10M4 9.500v5M20 9.500v5M7 12h10"/></svg>',
   compra: '<svg viewBox="0 0 24 24"><path d="M3 4h2.500l2 11h10l2-8H6"/><circle cx="9" cy="19.500" r="1.300"/><circle cx="17" cy="19.500" r="1.300"/></svg>',
@@ -318,8 +337,11 @@ const ICONS = {
 function render() {
   const y = window.scrollY;
   const main = $('#main');
-  main.innerHTML = ({ dieta: viewDieta, gym: viewGym, compra: viewCompra, ajustes: viewAjustes })[ui.tab]();
+  main.innerHTML = ({ hoy: viewHoy, dieta: viewDieta, gym: viewGym, plan: viewPlan, sueno: viewSueno, clientes: viewClientes, ajustes: viewAjustes })[ui.tab]();
   document.querySelectorAll('.tabbar button').forEach(b => b.classList.toggle('on', b.dataset.tab === ui.tab));
+  main.dataset.tab = ui.tab;
+  // recupera lo que estabas escribiendo si se vuelve a pintar la pantalla
+  main.querySelectorAll('[data-keep]').forEach(el => { const k = ui.keep[el.dataset.keep]; if (k !== undefined) el.value = k; });
   window.scrollTo(0, y);
 }
 
@@ -329,6 +351,10 @@ function bar(label, val, tgt, cls, unit) {
 }
 
 function viewDieta() {
+  const seg = `<div class="seg"><button class="${ui.dietView === 'menu' ? 'on' : ''}" data-act="dview" data-v="menu">Menú</button><button class="${ui.dietView === 'compra' ? 'on' : ''}" data-act="dview" data-v="compra">Compra</button></div>`;
+  return ui.dietView === 'compra' ? viewCompra().replace('</header>', '</header>' + seg) : viewMenu(seg);
+}
+function viewMenu(seg) {
   const date = ui.date, c = computeDay(date), T = S.settings, d = dayData(date);
   const wk = weekStart(date), today = iso(new Date());
   const strip = Array.from({ length: 7 }, (_, i) => {
@@ -370,7 +396,7 @@ function viewDieta() {
 
   return `
   <header class="top"><div><p class="eyebrow">${date === today ? 'Hoy' : 'Día'}</p><h1>${fechaLarga(date)}</h1></div></header>
-  <div class="strip">${strip}</div>
+  ${seg}<div class="strip">${strip}</div>
   <section class="card summary">
     ${bar('Calorías', c.eatK, T.kcal, 'k', 'kcal')}
     ${bar('Proteína', c.eatP, T.prot, 'p', 'g')}
@@ -420,11 +446,11 @@ function viewGym() {
         <button class="step" data-act="wplus" data-v="${e.id}" data-s="${e.step}" aria-label="Más">+</button>
         <button class="btn ${today ? 'ok' : 'main'}" data-act="wsave" data-v="${e.id}">${today ? '✓ Guardado' : 'Guardar'}</button>
       </div>
-      <p class="sub hint">${prevHint}</p></article>`;
+      <p class="sub hint">${prevHint}</p>${coachBlock(e, !!today)}</article>`;
   }).join('');
 
   return `<header class="top"><div><p class="eyebrow">Gimnasio</p><h1>${esc(r.title)}</h1></div><span class="pill big">${doneCount}/${r.ex.length}</span></header>
-    ${seg}<div class="strip days5">${days}</div>${exs}
+    ${seg}${coachCard(true)}<div class="strip days5">${days}</div>${exs}
     <p class="foot">Si el peso ya está bien, solo toca «Guardar». Se rellena solo con el último que usaste.</p>`;
 }
 
@@ -444,8 +470,8 @@ function viewProgreso() {
     const first = arr[0].w, lastW = arr[arr.length - 1].w, best = Math.max(...arr.map(a => a.w)), diff = Math.round((lastW - first) * 10) / 10;
     stats = `<div class="stats"><div><small>Actual</small><b>${kgText(lastW)}</b></div><div><small>Mejor</small><b>${kgText(best)}</b></div><div><small>Desde el inicio</small><b class="${diff >= 0 ? 'up' : 'down'}">${diff > 0 ? '+' : ''}${kgText(diff)}</b></div></div>`;
   }
-  return `<div class="chips scroll">${chips}</div>
-    <section class="card"><h2>${esc(ex.n)}</h2>${chartSVG(ui.chart)}${stats}</section>`;
+  return `${coachCard(false)}<div class="chips scroll">${chips}</div>
+    <section class="card"><h2>${esc(ex.n)}</h2>${chartSVG(ui.chart)}${stats}</section>${bodyWeightCard()}`;
 }
 
 function viewCompra() {
@@ -468,7 +494,9 @@ function viewCompra() {
 
 function viewAjustes() {
   const T = S.settings;
-  return `<header class="top"><div><p class="eyebrow">Ajustes</p><h1>Tus objetivos</h1></div></header>
+  return `<header class="top"><div><p class="eyebrow">Ajustes</p><h1>Tus objetivos</h1></div><button class="chip sm" data-act="go" data-v="hoy">← Inicio</button></header>
+  <section class="card"><label class="fld">Tu nombre (para saludarte)<input id="sName" type="text" value="${esc(T.name || '')}" placeholder="Opcional"></label>
+    <button class="btn ghost wide" data-act="savename">Guardar nombre</button></section>
   <section class="card">
     <label class="fld">Calorías al día<input id="sKcal" type="number" inputmode="numeric" value="${T.kcal}"></label>
     <label class="fld">Proteína al día (g)<input id="sProt" type="number" inputmode="numeric" value="${T.prot}"></label>
@@ -501,15 +529,22 @@ function toast(msg) {
   clearTimeout(toastT); toastT = setTimeout(() => el.classList.remove('show'), 2400);
 }
 
+function go(tab, sub) {
+  ui.tab = tab; if (sub) Object.assign(ui, sub);
+  render(); window.scrollTo(0, 0);
+}
+
 /* =========================================================
    EVENTOS (delegación)
    ========================================================= */
 document.addEventListener('click', e => {
   const tabBtn = e.target.closest('.tabbar button');
-  if (tabBtn) { ui.tab = tabBtn.dataset.tab; render(); window.scrollTo(0, 0); return; }
+  if (tabBtn) { go(tabBtn.dataset.tab); return; }
   const b = e.target.closest('[data-act]'); if (!b) return;
   const act = b.dataset.act, v = b.dataset.v, date = ui.date;
+  if (ACT[act]) { ACT[act](v, b, e); return; }
   switch (act) {
+    case 'dview': ui.dietView = v; render(); break;
     case 'date': ui.date = v; ui.openMeal = null; ui.pending = null; render(); break;
     case 'done': toggleDone(date, v); break;
     case 'surprise': surprise(date, v); break;
@@ -567,12 +602,13 @@ document.addEventListener('change', e => {
   if (sh) { if (e.target.checked) S.shop[sh] = true; else delete S.shop[sh]; save(); render(); return; }
   if (e.target.id === 'importFile' && e.target.files[0]) {
     const r = new FileReader();
-    r.onload = () => { try { const d = JSON.parse(r.result); S = { ...DEFAULTS(), ...d, settings: { ...DEFAULTS().settings, ...(d.settings || {}) } }; save(); applyTheme(); render(); toast('Copia recuperada ✔'); } catch (er) { toast('Ese archivo no es válido'); } };
+    r.onload = () => { try { const d = JSON.parse(r.result); S = mergeState(d); save(); applyTheme(); render(); toast('Copia recuperada ✔'); } catch (er) { toast('Ese archivo no es válido'); } };
     r.readAsText(e.target.files[0]);
   }
 });
 
 document.addEventListener('input', e => {
+  if (e.target.dataset && e.target.dataset.keep) ui.keep[e.target.dataset.keep] = e.target.value;
   // si cambias el peso a mano, el botón vuelve a “Guardar”
   const id = e.target.dataset && e.target.dataset.wi;
   if (id) { const sv = $(`[data-act="wsave"][data-v="${id}"]`); if (sv) { sv.textContent = 'Guardar'; sv.className = 'btn main'; sv.closest('.ex').classList.remove('saved'); } }
@@ -582,14 +618,3 @@ document.addEventListener('keydown', e => {
   if (e.key === 'Enter' && e.target.id === 'freeInput') { e.preventDefault(); addFree(ui.date); }
   if (e.key === 'Enter' && (e.target.id === 'pendK' || e.target.id === 'pendP')) { e.preventDefault(); addManual(ui.date); }
 });
-
-/* ---------- arranque ---------- */
-$('.tabbar').innerHTML = [['dieta', 'Dieta'], ['gym', 'Gym'], ['compra', 'Compra'], ['ajustes', 'Ajustes']]
-  .map(([k, n]) => `<button data-tab="${k}">${ICONS[k]}<span>${n}</span></button>`).join('');
-applyTheme();
-matchMedia('(prefers-color-scheme: dark)').addEventListener?.('change', applyTheme);
-render();
-
-if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
-  navigator.serviceWorker.register('sw.js').catch(() => {});
-}

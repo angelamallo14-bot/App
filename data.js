@@ -1,3 +1,4 @@
+const ACT = {};   // acciones de la interfaz (las rellenan los demás archivos)
 /* =========================================================
    DATOS: ingredientes, menús, comida libre y rutina de gym
    (valores aproximados, pensados para uso personal)
