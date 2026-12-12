@@ -52,7 +52,7 @@ function sleepStats() {
 }
 function avgSleepMin() { const r = sleepStats().filter(x => x.dur); return r.length >= 3 ? r.reduce((a, x) => a + x.dur, 0) / r.length : null; }
 
-const NIGHT = [['cargador', ' Móvil cargando lejos de la cama'], ['modo', ' Modo sueño activado (apps sociales bloqueadas)'], ['agua', ' Agua en la mesita'], ['bolsa', ' Bolsa del gym / ropa preparada'], ['agenda', ' He mirado la agenda de mañana']];
+const NIGHT = [['reloj', 'Alarma del Reloj puesta, volumen al máximo'], ['cargador', ' Móvil cargando lejos de la cama'], ['modo', ' Modo sueño activado (apps sociales bloqueadas)'], ['agua', ' Agua en la mesita'], ['bolsa', ' Bolsa del gym / ropa preparada'], ['agenda', ' He mirado la agenda de mañana']];
 const MORNING = [['luz', ' Luz natural nada más levantarme'], ['agua', ' Vaso de agua'], ['desayuno', ' Desayuno del menú']];
 
 /* ---------- vista ---------- */
@@ -83,8 +83,11 @@ function viewSueno() {
     ${rows ? `<ul class="sleeplog">${rows}</ul>` : ''}</section>
   <section class="card"><h2> Rutina de noche</h2><ul class="shop its">${chk(NIGHT, 'n')}${suppItem('magnesio')}</ul>
     <h2 style="margin-top:14px"> Rutina de mañana</h2><ul class="shop its">${suppItem('hierro')}${chk(MORNING, 'm')}</ul></section>
-  <section class="card"><h2> Alarma de mesita (respaldo)</h2>
-    <p class="sub">Deja el móvil cargando, con esta pantalla abierta y el volumen del móvil al máximo. A la hora, suena fuerte y no para hasta que resuelves unas sumas. No sustituye a tu alarma del reloj: úsala <b>además</b>.</p>
+  <section class="card"><h2>Tu alarma de verdad</h2>
+    <p class="sub">Una web no puede sonar con el móvil bloqueado. Para despertarte usa la app <b>Reloj</b> del móvil: ponla a las <b>${plan.wake}</b>, con el volumen de alarma al máximo y una segunda alarma 10 minutos después de respaldo.</p></section>
+  <section class="card"><h2>Recordatorio de mesita (extra)</h2>
+    <p class="sub">Solo funciona si la pantalla se queda encendida y esta página abierta. No sustituye al Reloj.</p>
+    <p class="sub awstat">${alarmEnvNote()}</p>
     <div class="row"><input type="time" id="aTime" value="${S.alarm.time}"><button class="btn main" data-act="aarm">Activar</button></div>
     <button class="btn link" data-act="atest">Probar el sonido</button></section>
   <section class="card tipcard"><h2> Bloquear redes y subir la alarma</h2>
@@ -142,8 +145,25 @@ function beep() {
     o.start(t + off); o.stop(t + off + 0.17);
   });
 }
-async function keepAwake() { try { if ('wakeLock' in navigator) wlock = await navigator.wakeLock.request('screen'); } catch (e) { /* no disponible */ } }
-document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && armed) keepAwake(); });
+async function keepAwake() {
+  try { if ('wakeLock' in navigator) { wlock = await navigator.wakeLock.request('screen'); wlock.addEventListener('release', () => { wlock = null; lostAt = lostAt || nowHM(); }); } } catch (e) { wlock = null; }
+  return !!wlock;
+}
+let lostAt = null;
+function inFrame() { try { return window.self !== window.top; } catch (e) { return true; } }
+function alarmEnvNote() {
+  if (!('wakeLock' in navigator)) return 'Aviso: este navegador no permite mantener la pantalla encendida. La alarma de mesita no es fiable aquí.';
+  if (inFrame()) return 'Aviso: abierta dentro de otra página el móvil suele impedir mantener la pantalla encendida. Mejor úsala desde la app instalada.';
+  return 'Si bloqueas la pantalla a mano, no sonará.';
+}
+document.addEventListener('visibilitychange', () => {
+  if (!armed) return;
+  if (document.visibilityState === 'hidden') { lostAt = lostAt || nowHM(); return; }
+  keepAwake().then(() => {
+    const w = $('#awarn');
+    if (lostAt) { const t = lostAt; lostAt = null; if (w) w.textContent = 'La pantalla se bloqueó a las ' + t + ': mientras tanto la alarma no puede sonar. Usa la del Reloj.'; if (nowHM() >= armed && !ringState) startRing(false); }
+  });
+});
 
 function overlay(html) {
   let o = $('#ov'); if (!o) { o = document.createElement('div'); o.id = 'ov'; document.body.appendChild(o); }
@@ -151,11 +171,13 @@ function overlay(html) {
 }
 function closeOverlay() { const o = $('#ov'); if (o) o.className = 'ov'; }
 
-function armAlarm() {
-  audioUnlock(); keepAwake(); armed = S.alarm.time; clearInterval(tick);
+async function armAlarm() {
+  audioUnlock(); armed = S.alarm.time; clearInterval(tick); lostAt = null;
+  const ok = await keepAwake();
   const clock = () => { const el = $('#aclock'); if (el) el.textContent = new Date().toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' }); };
-  overlay(`<div class="ovin dark"><p class="eyebrow">Alarma activada</p><div id="aclock" class="bigclock"></div><p class="hsub">Sonará a las <b>${armed}</b>.<br>Deja el móvil cargando y no cierres esta pantalla.<br>Sube el volumen del móvil al máximo.</p>
-    <button class="btn glass" data-act="adisarm">Cancelar alarma</button></div>`);
+  overlay(`<div class="ovin dark"><p class="eyebrow">Recordatorio activado</p><div id="aclock" class="bigclock"></div><p class="hsub">Sonará a las <b>${armed}</b> si la pantalla sigue encendida.<br>Deja el móvil cargando y no cierres esta pantalla.</p>
+    <p class="hsub" id="awarn">${ok ? 'Pantalla protegida: no se apagará sola.' : 'Aviso: no puedo mantener la pantalla encendida. Si se bloquea, NO sonará. Pon también la alarma del Reloj.'}</p>
+    <button class="btn glass" data-act="adisarm">Cancelar</button></div>`);
   clock();
   tick = setInterval(() => { clock(); if (armed && nowHM() === armed && !ringState) { startRing(false); } }, 1000);
 }
