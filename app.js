@@ -14,8 +14,8 @@ const DEFAULTS = () => ({
   items: [],  // agenda: {id,kind:'ev'|'task',t,d,time,cat,done}
   bali: { date: '2027-01-12', checks: {}, extra: [], pack: {} },
   board: BOARD_SEED(),
-  sleep: { tWake: '08:30', curWake: '11:00', need: 8, iw: null, lastAdv: '', log: {}, routine: {} },
-  alarm: { time: '08:30' },
+  sleep: { tWake: '08:30', curWake: '09:00', need: 8, iw: null, lastAdv: '', log: {}, routine: {} },
+  alarm: { time: '09:00' },
   leads: [],
   crm: { pitch: '', goal: 5, contacts: {} },
   bw: [],     // peso corporal [{d,w}]

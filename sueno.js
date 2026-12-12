@@ -84,6 +84,7 @@ function viewSueno() {
   <section class="card"><h2> Rutina de noche</h2><ul class="shop its">${chk(NIGHT, 'n')}${suppItem('magnesio')}</ul>
     <h2 style="margin-top:14px"> Rutina de mañana</h2><ul class="shop its">${suppItem('hierro')}${chk(MORNING, 'm')}</ul></section>
   <section class="card"><h2>Tu alarma de verdad</h2>
+    <p class="sub awhy"><b>iPhone:</b> en la app Reloj, pestaña Alarma, crea la alarma y ponle el sonido más fuerte. Esa suena aunque el móvil esté en silencio o en modo Concentración. Los avisos del calendario, en cambio, el modo Sueño o No molestar los silencia.</p>
     <p class="sub">Una web no puede sonar con el móvil bloqueado. Para despertarte usa la app <b>Reloj</b> del móvil: ponla a las <b>${plan.wake}</b>, con el volumen de alarma al máximo y una segunda alarma 10 minutos después de respaldo.</p></section>
   <section class="card"><h2>Recordatorio de mesita (extra)</h2>
     <p class="sub">Solo funciona si la pantalla se queda encendida y esta página abierta. No sustituye al Reloj.</p>
