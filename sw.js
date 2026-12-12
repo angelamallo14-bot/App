@@ -1,5 +1,5 @@
 /* Service worker: la app funciona sin conexión una vez abierta */
-const CACHE = 'miplan-v5';
+const CACHE = 'miplan-v6';
 const FILES = ['./', 'index.html', 'styles.css', 'data.js', 'plan.js', 'app.js', 'sueno.js', 'coach.js', 'clientes.js', 'hoy.js', 'ahora.js', 'feed.js', 'ia.js', 'wrapped.js', 'boot.js', 'manifest.json', 'icon.svg', 'icon-180.png', 'icon-192.png', 'icon-512.png'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).then(() => self.skipWaiting())); });
 self.addEventListener('activate', e => {

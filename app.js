@@ -6,7 +6,7 @@
 
 const KEY = 'miplan.v1';
 const DEFAULTS = () => ({
-  settings: { kcal: 2200, prot: 105, theme: 'dark', name: '' },
+  settings: { kcal: 2200, prot: 105, theme: 'light', name: '' },
   plan: {},   // plan['2026-12-12'] = { desayuno:'d1', comida:'c3', ... }
   day: {},    // day['2026-12-12'] = { done:{slot:{k,p}}, free:[{id,t,k,p}] }
   logs: {},   // logs[ejercicio] = [{d:'2026-12-12', w:60}]
@@ -236,7 +236,7 @@ function addManual(date) {
   const d = dayData(date), names = (ui.pending || []).join(' + ');
   d.free.push({ id: uid(), t: names || 'Comida libre', k: Math.round(k), p: Math.round(p * 10) / 10 });
   ui.pending = null; save(); render();
-  toast('Apuntado a mano ✔');
+  toast('Apuntado a mano ✓');
 }
 
 /* ---------- lista de la compra ---------- */
@@ -298,7 +298,7 @@ const kgText = w => `${String(w).replace('.', ',')} kg`;
 /* ---------- gráfica (SVG sin librerías) ---------- */
 function chartSVG(exId, series, unit = 'kg') {
   const pts = (series || S.logs[exId] || []).filter(l => l.w > 0).map(l => ({ t: fromIso(l.d).getTime(), w: l.w, d: l.d }));
-  if (!pts.length) return `<div class="empty">Todavía no hay pesos de este ejercicio.<br>Anótalos en la rutina y verás aquí tu progreso 💪</div>`;
+  if (!pts.length) return `<div class="empty">Todavía no hay pesos de este ejercicio.<br>Anótalos en la rutina y verás aquí tu progreso </div>`;
   const W = 340, H = 190, L = 34, R = 14, Tp = 16, B = 28;
   const ws = pts.map(p => p.w);
   let lo = Math.min(...ws), hi = Math.max(...ws);
@@ -369,7 +369,7 @@ function viewMenu(seg) {
   }).join('');
 
   let hint = '';
-  if (c.state === 'over') hint = `<div class="note warn">Entre lo que ya has comido y lo que queda del menú te pasarías de calorías. He dejado las comidas pendientes en ración mínima (50 %). Mañana seguimos 💪</div>`;
+  if (c.state === 'over') hint = `<div class="note warn">Entre lo que ya has comido y lo que queda del menú te pasarías de calorías. He dejado las comidas pendientes en ración mínima (50 %). Mañana seguimos </div>`;
   else if (c.state === 'adjusted' && c.pendingCount) hint = `<div class="note">He reajustado las comidas que te quedan para que el día siga cuadrando (ración al ${Math.round(c.f * 100)} %).</div>`;
   if (c.pendingCount && c.projP < T.prot - 8) {
     const miss = Math.round(T.prot - c.projP);
@@ -388,7 +388,7 @@ function viewMenu(seg) {
       ${open ? `<ul class="ings">${m.meal.ings.map(([id, q]) => `<li>${esc(scaledIng(id, q, m.done ? m.f : m.f))}</li>`).join('')}</ul>` : ''}
       <div class="actions">
         <button class="btn ${m.done ? 'ok' : 'main'}" data-act="done" data-v="${m.slot.id}">${m.done ? '✓ Hecha' : 'Hecha'}</button>
-        <button class="btn ghost" data-act="surprise" data-v="${m.slot.id}" ${m.done ? 'disabled' : ''}>🎲 Sorpréndeme</button>
+        <button class="btn ghost" data-act="surprise" data-v="${m.slot.id}" ${m.done ? 'disabled' : ''}> Sorpréndeme</button>
         <button class="btn link" data-act="ings" data-v="${m.slot.id}">${open ? 'Ocultar' : 'Ingredientes'}</button>
       </div></article>`;
   }).join('');
@@ -410,9 +410,9 @@ function viewMenu(seg) {
     ${hint}
   </section>
   ${cards}
-  <button class="btn wide ghost" data-act="newday">✨ Menú nuevo para este día</button>
+  <button class="btn wide ghost" data-act="newday"> Menú nuevo para este día</button>
   <section class="card free">
-    <h2>🍷 Comida libre</h2>
+    <h2> Comida libre</h2>
     <p class="sub">¿Has comido algo fuera del menú? Escríbelo normal, por ejemplo «dos croquetas y una caña», y lo calculo.</p>
     <div class="row"><input id="freeInput" type="text" list="foodlist" placeholder="¿Qué has comido?" autocomplete="off" enterkeyhint="done"><button class="btn main" data-act="addfree">Añadir</button></div>
     <datalist id="foodlist">${FOODS.map(f => `<option value="${esc(f.n.replace(/ \(.*\)/, ''))}">`).join('')}</datalist>
@@ -444,7 +444,7 @@ function viewGym() {
     const prevHint = last ? `Última vez: <b>${kgText(last.w)}</b> (${agoText(last.d)})` : 'Primera vez: pon el peso con el que empiezas';
     return `<article class="card ex ${today ? 'saved' : ''}" data-ex="${e.id}">
       <div class="eh"><div><h3>${esc(e.n)}</h3><p class="sub">${esc(e.sets)}</p></div>
-        ${e.main ? `<button class="chip sm" data-act="chartof" data-v="${e.id}">📈</button>` : ''}</div>
+        ${e.main ? `<button class="chip sm" data-act="chartof" data-v="${e.id}">Ver progreso</button>` : ''}</div>
       ${e.tip ? `<p class="tip">${esc(e.tip)}</p>` : ''}
       <div class="wrow">
         <button class="step" data-act="wminus" data-v="${e.id}" data-s="${e.step}" aria-label="Menos">−</button>
@@ -495,7 +495,7 @@ function viewCompra() {
     <div class="seg"><button class="${ui.shopWeek === 0 ? 'on' : ''}" data-act="swk" data-v="0">Esta semana</button><button class="${ui.shopWeek === 1 ? 'on' : ''}" data-act="swk" data-v="1">Próxima semana</button></div>
     <p class="sub pad">Se genera sola con los menús de la semana. Si cambias un menú, la lista se actualiza.</p>
     ${html}
-    <div class="two"><button class="btn ghost" data-act="shopcopy">📋 Copiar lista</button><button class="btn ghost" data-act="shopclear">Desmarcar todo</button></div>`;
+    <div class="two"><button class="btn ghost" data-act="shopcopy"> Copiar lista</button><button class="btn ghost" data-act="shopclear">Desmarcar todo</button></div>`;
 }
 
 function viewAjustes() {
@@ -514,7 +514,7 @@ function viewAjustes() {
   </section>
   <section class="card"><h2>Tus datos</h2>
     <p class="sub">Todo se guarda solo en este navegador. Haz una copia de vez en cuando por si cambias de móvil.</p>
-    <div class="two"><button class="btn ghost" data-act="export">⬇️ Guardar copia</button><button class="btn ghost" data-act="import">⬆️ Recuperar copia</button></div>
+    <div class="two"><button class="btn ghost" data-act="export"> Guardar copia</button><button class="btn ghost" data-act="import"> Recuperar copia</button></div>
     <input type="file" id="importFile" accept="application/json" hidden>
     <button class="btn link danger" data-act="reset">Borrar todos los datos</button>
   </section>`;
@@ -525,7 +525,7 @@ function applyTheme() {
   const t = S.settings.theme;
   const dark = t === 'dark' || (t === 'auto' && matchMedia('(prefers-color-scheme: dark)').matches);
   document.documentElement.dataset.theme = dark ? 'dark' : 'light';
-  const m = $('meta[name=theme-color]'); if (m) m.content = dark ? '#0b0710' : '#fff4f7';
+  const m = $('meta[name=theme-color]'); if (m) m.content = dark ? '#0e0c0b' : '#e9e3da';
 }
 
 /* ---------- toast ---------- */
@@ -574,7 +574,7 @@ document.addEventListener('click', e => {
     case 'wsave': {
       const inp = $(`[data-wi="${v}"]`), w = parseFloat(inp.value.replace(',', '.'));
       if (!(w >= 0) || inp.value === '') { inp.focus(); toast('Pon el peso primero'); break; }
-      saveWeight(v, w); render(); toast(`${kgText(w)} guardados ✔`); break;
+      saveWeight(v, w); render(); toast(`${kgText(w)} guardados ✓`); break;
     }
     case 'bwdone': { const t = iso(new Date()), arr = S.logs[v] = S.logs[v] || []; const i = arr.findIndex(l => l.d === t); if (i >= 0) arr.splice(i, 1); else arr.push({ d: t, w: 0 }); save(); render(); break; }
     case 'swk': ui.shopWeek = +v; render(); break;
@@ -583,7 +583,7 @@ document.addEventListener('click', e => {
       const wk = addDays(weekStart(iso(new Date())), ui.shopWeek * 7), g = shoppingList(wk);
       const txt = Object.keys(CAT).filter(c => g[c]).map(c => `${CAT[c].toUpperCase()}\n` + g[c].map(it => `- ${it.u === 'ud' ? qtyText(it) : it.name + ': ' + qtyText(it)}`).join('\n')).join('\n\n');
       if (navigator.share) navigator.share({ title: 'Lista de la compra', text: txt }).catch(() => {});
-      else if (navigator.clipboard) navigator.clipboard.writeText(txt).then(() => toast('Lista copiada 📋'));
+      else if (navigator.clipboard) navigator.clipboard.writeText(txt).then(() => toast('Lista copiada '));
       break;
     }
     case 'savesettings': {
@@ -608,7 +608,7 @@ document.addEventListener('change', e => {
   if (sh) { if (e.target.checked) S.shop[sh] = true; else delete S.shop[sh]; save(); render(); return; }
   if (e.target.id === 'importFile' && e.target.files[0]) {
     const r = new FileReader();
-    r.onload = () => { try { const d = JSON.parse(r.result); S = mergeState(d); save(); applyTheme(); render(); toast('Copia recuperada ✔'); } catch (er) { toast('Ese archivo no es válido'); } };
+    r.onload = () => { try { const d = JSON.parse(r.result); S = mergeState(d); save(); applyTheme(); render(); toast('Copia recuperada ✓'); } catch (er) { toast('Ese archivo no es válido'); } };
     r.readAsText(e.target.files[0]);
   }
 });

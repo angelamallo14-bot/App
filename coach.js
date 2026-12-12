@@ -23,8 +23,8 @@ function advice(e) {
 function coachBlock(e, hasToday) {
   const ad = advice(e); if (!ad) return '';
   const t = logToday(e.id), r = t && t.r;
-  const chips = hasToday ? `<div class="rpe"><small>¿Cómo ha ido?</small>${[['hard', '😮‍💨 Pesado'], ['ok', '👌 Justo'], ['easy', '💪 Sobrado']].map(([k, n]) => `<button class="chip sm ${r === k ? 'on' : ''}" data-act="rpe" data-v="${e.id}|${k}">${n}</button>`).join('')}</div>` : '';
-  return `${chips}<p class="coach ${ad.t}">💡 ${hasToday ? 'Próxima vez: ' : 'Hoy: '}${esc(ad.txt)}</p>`;
+  const chips = hasToday ? `<div class="rpe"><small>¿Cómo ha ido?</small>${[['hard', ' Pesado'], ['ok', ' Justo'], ['easy', ' Sobrado']].map(([k, n]) => `<button class="chip sm ${r === k ? 'on' : ''}" data-act="rpe" data-v="${e.id}|${k}">${n}</button>`).join('')}</div>` : '';
+  return `${chips}<p class="coach ${ad.t}"> ${hasToday ? 'Próxima vez: ' : 'Hoy: '}${esc(ad.txt)}</p>`;
 }
 
 /* ---- peso corporal → calorías ---- */
@@ -37,39 +37,39 @@ function bwAdvice() {
   const r = Math.round(rate * 100) / 100, rt = String(r).replace('.', ',');
   if (rate < 0.05) return { txt: `Tu peso lleva estable (${rt} kg/sem). Para coger volumen, sube unas 150 kcal al día (por ejemplo, una tostada con crema de cacahuete).`, btn: ['kcal', '+150', 'Subir 150 kcal'] };
   if (rate > 0.25) return { txt: `Subes rápido (${rt} kg/sem). Para que sea volumen limpio, baja unas 100 kcal al día.`, btn: ['kcal', '-100', 'Bajar 100 kcal'] };
-  return { txt: `Ritmo perfecto (${rt} kg/sem): estás cogiendo volumen despacito y limpio. No cambies nada 💛` };
+  return { txt: `Ritmo perfecto (${rt} kg/sem): estás cogiendo volumen despacito y limpio. No cambies nada ` };
 }
 
 function insights() {
   const out = [], today = iso(new Date());
   const mains = mainExercises();
   const plateau = mains.filter(e => { const ss = sessionsOf(e.id); if (ss.length < 3) return false; const l = ss[ss.length - 1].w; return ss.slice(-3).every(x => x.w === l); });
-  if (plateau.length) out.push({ e: '📈', t: `${plateau.map(e => e.n.split(' (')[0]).join(', ')}: 3 sesiones seguidas con el mismo peso. Esta semana sube un poquito o añade una rep.` });
+  if (plateau.length) out.push({ e: '', t: `${plateau.map(e => e.n.split(' (')[0]).join(', ')}: 3 sesiones seguidas con el mismo peso. Esta semana sube un poquito o añade una rep.` });
   const grew = mains.filter(e => { const ss = sessionsOf(e.id).slice(-4); return ss.length >= 2 && ss[ss.length - 1].w > ss[0].w; });
-  if (grew.length) out.push({ e: '🎉', t: `Has subido peso en ${grew.length} ejercicio${grew.length > 1 ? 's' : ''} principal${grew.length > 1 ? 'es' : ''} últimamente. Sigue así.` });
+  if (grew.length) out.push({ e: '', t: `Has subido peso en ${grew.length} ejercicio${grew.length > 1 ? 's' : ''} principal${grew.length > 1 ? 'es' : ''} últimamente. Sigue así.` });
   const first = Object.values(S.logs).flat().map(l => l.d).sort()[0];
   if (first) {
     if (!S.settings.blockStart) S.settings.blockStart = first;
     const wk = Math.floor((fromIso(today) - fromIso(S.settings.blockStart)) / 86400000 / 7);
-    if (wk >= 6) out.push({ e: '🛌', t: `Llevas ${wk} semanas seguidas apretando. Esta semana de descarga: mismos ejercicios con el 85-90 % del peso.`, btn: ['deload', '', 'Hecho, nuevo bloque'] });
+    if (wk >= 6) out.push({ e: '', t: `Llevas ${wk} semanas seguidas apretando. Esta semana de descarga: mismos ejercicios con el 85-90 % del peso.`, btn: ['deload', '', 'Hecho, nuevo bloque'] });
   }
   const bd = baliDays();
-  if (bd > 0 && bd <= 10) out.push({ e: '✈️', t: `Faltan ${bd} días para Bali: mantén los pesos, no busques récords y duerme bien para llegar fresca.` });
+  if (bd > 0 && bd <= 10) out.push({ e: '', t: `Faltan ${bd} días para Bali: mantén los pesos, no busques récords y duerme bien para llegar fresca.` });
   const avg = avgSleepMin();
-  if (avg && avg < 420) out.push({ e: '😴', t: `Duermes de media ${durText(avg)}. Para ganar músculo, apunta a 7-9 h: es donde se construye.` });
-  const bw = bwAdvice(); out.push({ e: '⚖️', t: bw.txt, btn: bw.btn });
+  if (avg && avg < 420) out.push({ e: '', t: `Duermes de media ${durText(avg)}. Para ganar músculo, apunta a 7-9 h: es donde se construye.` });
+  const bw = bwAdvice(); out.push({ e: '', t: bw.txt, btn: bw.btn });
   return out;
 }
 
 function coachCard(compact) {
   const list = insights().slice(0, compact ? 3 : 6);
   if (!list.length) return '';
-  return `<section class="card coachcard"><h2>🧠 Tu coach</h2>${list.map(i => `<div class="ins"><span>${i.e}</span><p>${esc(i.t)}</p>${i.btn ? `<button class="btn ghost sm" data-act="coachbtn" data-v="${i.btn[0]}|${i.btn[1]}">${i.btn[2]}</button>` : ''}</div>`).join('')}</section>`;
+  return `<section class="card coachcard"><h2> Tu coach</h2>${list.map(i => `<div class="ins"><span>${i.e}</span><p>${esc(i.t)}</p>${i.btn ? `<button class="btn ghost sm" data-act="coachbtn" data-v="${i.btn[0]}|${i.btn[1]}">${i.btn[2]}</button>` : ''}</div>`).join('')}</section>`;
 }
 
 function bodyWeightCard() {
   const bw = bwAdvice(), last = S.bw[S.bw.length - 1];
-  return `<section class="card"><h2>⚖️ Mi peso corporal</h2>
+  return `<section class="card"><h2> Mi peso corporal</h2>
     <div class="row"><label class="wbox"><input id="bwIn" type="number" inputmode="decimal" step="0.1" placeholder="${last ? last.w : '54'}"><span>kg</span></label><button class="btn main" data-act="addbw">Apuntar hoy</button></div>
     ${S.bw.length ? chartSVG('bw', S.bw, 'kg') : ''}
     <p class="desc">${esc(bw.txt)}</p>${bw.btn ? `<button class="btn ghost wide" data-act="coachbtn" data-v="${bw.btn[0]}|${bw.btn[1]}">${bw.btn[2]}</button>` : ''}</section>`;
@@ -81,11 +81,11 @@ Object.assign(ACT, {
     const w = parseFloat(($('#bwIn').value || '').replace(',', '.'));
     if (!(w > 25 && w < 200)) { toast('Pon tu peso en kg'); return; }
     const t = iso(new Date()), e = S.bw.find(x => x.d === t); if (e) e.w = w; else S.bw.push({ d: t, w });
-    S.bw.sort((a, b) => a.d.localeCompare(b.d)); save(); render(); toast('Peso apuntado ✔');
+    S.bw.sort((a, b) => a.d.localeCompare(b.d)); save(); render(); toast('Peso apuntado ✓');
   },
   coachbtn: v => {
     const [k, p] = v.split('|');
     if (k === 'kcal') { S.settings.kcal += parseInt(p); S.plan = Object.fromEntries(Object.entries(S.plan).filter(([d]) => d < iso(new Date()))); save(); render(); toast(`Objetivo: ${S.settings.kcal} kcal. Menús nuevos adaptados`); }
-    if (k === 'deload') { S.settings.blockStart = iso(new Date()); save(); render(); toast('Nuevo bloque empezado 💪'); }
+    if (k === 'deload') { S.settings.blockStart = iso(new Date()); save(); render(); toast('Nuevo bloque empezado '); }
   }
 });

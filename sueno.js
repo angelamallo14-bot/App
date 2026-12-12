@@ -52,8 +52,8 @@ function sleepStats() {
 }
 function avgSleepMin() { const r = sleepStats().filter(x => x.dur); return r.length >= 3 ? r.reduce((a, x) => a + x.dur, 0) / r.length : null; }
 
-const NIGHT = [['cargador', '🔌 Móvil cargando lejos de la cama'], ['modo', '📵 Modo sueño activado (apps sociales bloqueadas)'], ['agua', '💧 Agua en la mesita'], ['bolsa', '🎒 Bolsa del gym / ropa preparada'], ['agenda', '📅 He mirado la agenda de mañana']];
-const MORNING = [['luz', '☀️ Luz natural nada más levantarme'], ['agua', '💧 Vaso de agua'], ['desayuno', '🥣 Desayuno del menú']];
+const NIGHT = [['cargador', ' Móvil cargando lejos de la cama'], ['modo', ' Modo sueño activado (apps sociales bloqueadas)'], ['agua', ' Agua en la mesita'], ['bolsa', ' Bolsa del gym / ropa preparada'], ['agenda', ' He mirado la agenda de mañana']];
+const MORNING = [['luz', ' Luz natural nada más levantarme'], ['agua', ' Vaso de agua'], ['desayuno', ' Desayuno del menú']];
 
 /* ---------- vista ---------- */
 function viewSueno() {
@@ -61,33 +61,33 @@ function viewSueno() {
   const rt = sl.routine[today] || {};
   const rows = sleepStats().map(r => {
     const ok = r.wake && tmin(r.wake) <= tmin(plan.wake) + 20;
-    return `<li><span>${DIAS[(fromIso(r.d).getDay() + 6) % 7]} ${fromIso(r.d).getDate()}</span><span>${r.bed ? '😴 ' + r.bed : ''}</span><span class="${r.wake ? (ok ? 'okc' : 'late') : ''}">${r.wake ? '🌅 ' + r.wake : ''}</span><em>${r.dur ? durText(r.dur) : ''}</em></li>`;
+    return `<li><span>${DIAS[(fromIso(r.d).getDay() + 6) % 7]} ${fromIso(r.d).getDate()}</span><span>${r.bed ? ' ' + r.bed : ''}</span><span class="${r.wake ? (ok ? 'okc' : 'late') : ''}">${r.wake ? ' ' + r.wake : ''}</span><em>${r.dur ? durText(r.dur) : ''}</em></li>`;
   }).join('');
   const avg = avgSleepMin();
   const chk = (list, kind) => list.map(([k, t]) => `<li class="it ${rt[kind + k] ? 'on' : ''}"><label><input type="checkbox" data-rt="${kind}${k}" ${rt[kind + k] ? 'checked' : ''}><span class="cb"></span><span class="nm">${t}</span></label></li>`).join('');
   const suppItem = k => { const sp = SUPPS.find(x => x[0] === k), on = suppsToday()[k]; return `<li class="it ${on ? 'on' : ''}"><label><input type="checkbox" data-supp="${k}" ${on ? 'checked' : ''}><span class="cb"></span><span class="nm">${sp[1]} ${sp[2]}<small class="when">${esc(sp[4])}</small></span></label></li>`; };
   const hour = new Date().getHours();
-  const hello = hour >= 21 || hour < 5 ? 'Ya es hora de ir bajando el ritmo 🌙' : 'Tu horario de hoy';
+  const hello = hour >= 21 || hour < 5 ? 'Ya es hora de ir bajando el ritmo ' : 'Tu horario de hoy';
   return `<header class="top"><div><p class="eyebrow">Sueño</p><h1>Mi descanso</h1></div></header>
   <section class="card hero night">
     <p class="hsub">${hello}</p>
     <div class="two big2"><div><small>Despertar</small><b>${plan.wake}</b></div><div><small>A la cama</small><b>${plan.bed}</b></div></div>
     <p class="hsub">Objetivo final: despertar a las ${sl.tWake}. Voy adelantando 15 min cada vez que cumples 3 días seguidos.</p>
-    <div class="row two2"><button class="btn glass" data-act="sbed">😴 Me voy a dormir</button><button class="btn glass" data-act="swake">🌅 Me he levantado</button></div>
+    <div class="row two2"><button class="btn glass" data-act="sbed"> Me voy a dormir</button><button class="btn glass" data-act="swake"> Me he levantado</button></div>
   </section>
-  <section class="card"><h2>🧠 Lo que he aprendido de ti</h2><p class="desc">${esc(sleepAdvice())}</p>
+  <section class="card"><h2> Lo que he aprendido de ti</h2><p class="desc">${esc(sleepAdvice())}</p>
     ${avg ? `<p class="sub">Media de sueño (última semana): <b>${durText(avg)}</b>${avg < 420 ? ' · duermes poco: te frena el músculo y el ánimo' : ''}</p>` : ''}</section>
   <section class="card"><h2>Esta noche</h2>
     <div class="row"><label class="fld half">Me acosté<input type="time" id="lBed" value="${cur.bed || ''}"></label><label class="fld half">Me levanté<input type="time" id="lWake" value="${cur.wake || ''}"></label></div>
     <button class="btn ghost wide" data-act="slog">Guardar horas</button>
     ${rows ? `<ul class="sleeplog">${rows}</ul>` : ''}</section>
-  <section class="card"><h2>🌙 Rutina de noche</h2><ul class="shop its">${chk(NIGHT, 'n')}${suppItem('magnesio')}</ul>
-    <h2 style="margin-top:14px">☀️ Rutina de mañana</h2><ul class="shop its">${suppItem('hierro')}${chk(MORNING, 'm')}</ul></section>
-  <section class="card"><h2>⏰ Alarma de mesita (respaldo)</h2>
+  <section class="card"><h2> Rutina de noche</h2><ul class="shop its">${chk(NIGHT, 'n')}${suppItem('magnesio')}</ul>
+    <h2 style="margin-top:14px"> Rutina de mañana</h2><ul class="shop its">${suppItem('hierro')}${chk(MORNING, 'm')}</ul></section>
+  <section class="card"><h2> Alarma de mesita (respaldo)</h2>
     <p class="sub">Deja el móvil cargando, con esta pantalla abierta y el volumen del móvil al máximo. A la hora, suena fuerte y no para hasta que resuelves unas sumas. No sustituye a tu alarma del reloj: úsala <b>además</b>.</p>
     <div class="row"><input type="time" id="aTime" value="${S.alarm.time}"><button class="btn main" data-act="aarm">Activar</button></div>
     <button class="btn link" data-act="atest">Probar el sonido</button></section>
-  <section class="card tipcard"><h2>🔒 Bloquear redes y subir la alarma</h2>
+  <section class="card tipcard"><h2> Bloquear redes y subir la alarma</h2>
     <p class="sub">Una web no puede tocar otras apps ni el volumen del sistema (lo prohíbe el móvil por seguridad). Pero tu móvil ya lo trae, y se activa en 2 minutos:</p>
     <div class="seg slim"><button class="${ui.os === 'ios' ? 'on' : ''}" data-act="os" data-v="ios">iPhone</button><button class="${ui.os !== 'ios' ? 'on' : ''}" data-act="os" data-v="android">Android</button></div>
     ${ui.os === 'ios' ? `<ol class="steps">
@@ -107,15 +107,15 @@ function viewSueno() {
 /* ---------- acciones ---------- */
 Object.assign(ACT, {
   os: v => { ui.os = v; render(); },
-  sbed: () => { const d = new Date(), k = nightKey(d); (S.sleep.log[k] = S.sleep.log[k] || {}).bed = nowHM(); save(); render(); toast('Buenas noches 🌙 Apunto tu hora'); },
+  sbed: () => { const d = new Date(), k = nightKey(d); (S.sleep.log[k] = S.sleep.log[k] || {}).bed = nowHM(); save(); render(); toast('Buenas noches  Apunto tu hora'); },
   swake: () => {
     const k = iso(new Date()); (S.sleep.log[k] = S.sleep.log[k] || {}).wake = nowHM(); save();
-    const m = evalSleep(true); render(); toast(m || 'Buenos días ☀️ Apunto tu hora');
+    const m = evalSleep(true); render(); toast(m || 'Buenos días  Apunto tu hora');
   },
   slog: () => {
     const k = nightKey(), bed = $('#lBed').value, wake = $('#lWake').value, e = S.sleep.log[k] = S.sleep.log[k] || {};
     if (bed) e.bed = bed; if (wake) e.wake = wake; save();
-    const m = evalSleep(true); render(); toast(m || 'Guardado ✔');
+    const m = evalSleep(true); render(); toast(m || 'Guardado ✓');
   },
   aarm: () => { const t = $('#aTime').value; if (!t) return; S.alarm.time = t; save(); armAlarm(); },
   atest: () => { audioUnlock(); startRing(true); }
@@ -169,11 +169,11 @@ function startRing(test) {
 }
 function paintRing(wrong) {
   const r = ringState;
-  overlay(`<div class="ovin ring"><p class="eyebrow">${r.test ? 'Prueba de sonido' : '⏰ ¡Arriba!'}</p><div class="bigclock">${nowHM()}</div>
+  overlay(`<div class="ovin ring"><p class="eyebrow">${r.test ? 'Prueba de sonido' : ' ¡Arriba!'}</p><div class="bigclock">${nowHM()}</div>
     <p class="hsub">Resuelve ${r.need > 1 ? r.need + ' sumas' : 'la suma'} para parar la alarma</p>
     <div class="sum">${r.sum.a} + ${r.sum.b} = ?</div>
     <input id="ans" type="number" inputmode="numeric" placeholder="Resultado" autocomplete="off">
-    ${wrong ? '<p class="late">Esa no era 😅 Prueba otra vez</p>' : ''}
+    ${wrong ? '<p class="late">Esa no era  Prueba otra vez</p>' : ''}
     <button class="btn glass" data-act="aans">Comprobar</button></div>`);
   const inp = $('#ans'); if (inp) inp.focus();
 }
@@ -185,7 +185,7 @@ ACT.aans = () => {
       clearInterval(ringTimer); if (navigator.vibrate) navigator.vibrate(0);
       const test = r.test; ringState = null;
       if (!test) { armed = null; clearInterval(tick); const k = iso(new Date()); (S.sleep.log[k] = S.sleep.log[k] || {}).wake = nowHM(); save(); evalSleep(true); }
-      closeOverlay(); render(); toast(test ? 'Sonido probado ✔' : 'Buenos días ☀️ Ya estás despierta');
+      closeOverlay(); render(); toast(test ? 'Sonido probado ✓' : 'Buenos días  Ya estás despierta');
       return;
     }
     paintRing(false);

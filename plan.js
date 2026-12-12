@@ -3,14 +3,14 @@
    ========================================================= */
 'use strict';
 
-const CATS = { gym: ['💪', 'Gym'], cli: ['💼', 'Clientes'], bali: ['✈️', 'Bali'], yo: ['🌸', 'Yo'], food: ['🍽️', 'Comida'] };
+const CATS = { gym: ['', 'Gym'], cli: ['', 'Clientes'], bali: ['', 'Bali'], yo: ['', 'Yo'], food: ['', 'Comida'] };
 
 function BOARD_SEED() {
   return [
-    { id: 'b1', type: 'text', t: 'Bali · 12 de enero ✈️', c: 1 },
-    { id: 'b2', type: 'text', t: 'Glúteo de acero 🍑', c: 2 },
+    { id: 'b1', type: 'text', t: 'Bali · 12 de enero ', c: 1 },
+    { id: 'b2', type: 'text', t: 'Glúteo de acero ', c: 2 },
     { id: 'b3', type: 'text', t: 'Un cliente nuevo cada semana', c: 3 },
-    { id: 'b4', type: 'text', t: 'Despertar a las 8:30 y que me guste 🌅', c: 4 },
+    { id: 'b4', type: 'text', t: 'Despertar a las 8:30 y que me guste ', c: 4 },
     { id: 'b5', type: 'text', t: 'Poquito a poco, pero todos los días', c: 5 }
   ];
 }
@@ -60,10 +60,10 @@ function baliProgress() { const it = baliItems(); const done = it.filter(i => S.
 function autoItems(date) {
   const out = [], dow = (fromIso(date).getDay() + 6) % 7 + 1;
   const r = ROUTINE.find(x => x.dow === dow);
-  if (r) out.push({ icon: '💪', t: `Gym · ${r.short}`, go: ['gym', { gymDay: r.id, gymView: 'rutina' }] });
-  if (date === S.bali.date) out.push({ icon: '✈️', t: '¡Día de Bali!', go: ['plan', { planView: 'bali' }] });
-  for (const i of baliItems()) if (i.d === date && !S.bali.checks[i.id]) out.push({ icon: '🌴', t: i.t, go: ['plan', { planView: 'bali' }] });
-  for (const l of S.leads) if (l.next === date && !['ganado', 'perdido'].includes(l.stage)) out.push({ icon: '💼', t: `Seguimiento: ${l.name}`, go: ['clientes'] });
+  if (r) out.push({ icon: '', t: `Gym · ${r.short}`, go: ['gym', { gymDay: r.id, gymView: 'rutina' }] });
+  if (date === S.bali.date) out.push({ icon: '', t: '¡Día de Bali!', go: ['plan', { planView: 'bali' }] });
+  for (const i of baliItems()) if (i.d === date && !S.bali.checks[i.id]) out.push({ icon: '', t: i.t, go: ['plan', { planView: 'bali' }] });
+  for (const l of S.leads) if (l.next === date && !['ganado', 'perdido'].includes(l.stage)) out.push({ icon: '', t: `Seguimiento: ${l.name}`, go: ['clientes'] });
   return out;
 }
 function userItems(date) { return S.items.filter(i => i.d === date).sort((a, b) => (a.time || '99').localeCompare(b.time || '99')); }
@@ -86,8 +86,8 @@ function calendarHTML() {
     const d = addDays(start, i), inM = fromIso(d).getMonth() === first.getMonth();
     if (i >= 35 && !inM) break;
     const u = userItems(d), a = autoItems(d), dots = [];
-    if (u.length) dots.push('u'); if (a.some(x => x.icon === '💪')) dots.push('g'); if (a.some(x => ['✈️', '🌴'].includes(x.icon))) dots.push('b'); if (a.some(x => x.icon === '💼')) dots.push('c');
-    cells += `<button class="cell ${inM ? '' : 'out'} ${d === today ? 'today' : ''} ${d === ui.selDay ? 'sel' : ''}" data-act="selday" data-v="${d}"><span>${fromIso(d).getDate()}</span><i>${d === S.bali.date ? '✈️' : dots.slice(0, 3).map(k => `<b class="dot ${k}"></b>`).join('')}</i></button>`;
+    if (u.length) dots.push('u'); if (a.some(x => x.icon === '')) dots.push('g'); if (a.some(x => ['', ''].includes(x.icon))) dots.push('b'); if (a.some(x => x.icon === '')) dots.push('c');
+    cells += `<button class="cell ${inM ? '' : 'out'} ${d === today ? 'today' : ''} ${d === ui.selDay ? 'sel' : ''}" data-act="selday" data-v="${d}"><span>${fromIso(d).getDate()}</span><i>${d === S.bali.date ? '' : dots.slice(0, 3).map(k => `<b class="dot ${k}"></b>`).join('')}</i></button>`;
   }
   return `<section class="card cal"><div class="calh"><button class="chip sm" data-act="calprev" aria-label="Mes anterior">‹</button><h2>${title}</h2><button class="chip sm" data-act="calnext" aria-label="Mes siguiente">›</button></div>
     <div class="dow">${DIAS.map(d => `<small>${d[0]}</small>`).join('')}</div><div class="grid">${cells}</div>
@@ -104,22 +104,22 @@ function viewAgenda() {
   const inbox = S.items.filter(i => i.kind === 'task' && !i.done && !i.d);
   return `${calendarHTML()}
   <section class="card"><h2>${sel === today ? 'Hoy' : fechaLarga(sel)}</h2>
-    <ul class="shop its">${autoHtml}${u.map(itemRow).join('')}</ul>${!a.length && !u.length ? '<p class="sub">Nada apuntado. Un día libre 🌸</p>' : ''}</section>
+    <ul class="shop its">${autoHtml}${u.map(itemRow).join('')}</ul>${!a.length && !u.length ? '<p class="sub">Nada apuntado. Un día libre </p>' : ''}</section>
   <section class="card"><h2>Añadir</h2>
-    <div class="seg slim"><button class="${ui.formKind === 'ev' ? 'on' : ''}" data-act="fkind" data-v="ev">📅 Evento</button><button class="${ui.formKind === 'task' ? 'on' : ''}" data-act="fkind" data-v="task">✅ Tarea</button></div>
+    <div class="seg slim"><button class="${ui.formKind === 'ev' ? 'on' : ''}" data-act="fkind" data-v="ev"> Evento</button><button class="${ui.formKind === 'task' ? 'on' : ''}" data-act="fkind" data-v="task"> Tarea</button></div>
     <input id="fTitle" data-keep="fTitle" type="text" placeholder="${ui.formKind === 'ev' ? 'Ej: Dentista' : 'Ej: Mandar presupuesto'}" enterkeyhint="done">
     <div class="row"><input id="fDate" data-keep="fDate" type="date" value="${sel}">${ui.formKind === 'ev' ? '<input id="fTime" data-keep="fTime" type="time">' : ''}</div>
     <div class="chips">${cats}</div>
     <button class="btn main wide" data-act="additem">Añadir</button>
     ${ui.formKind === 'task' ? '<p class="sub">Si dejas la fecha vacía va a «Pendientes sin fecha».</p>' : ''}</section>
-  ${over.length ? `<section class="card warncard"><h2>⏰ Atrasadas</h2><ul class="shop its">${over.map(itemRow).join('')}</ul></section>` : ''}
-  ${inbox.length ? `<section class="card"><h2>📝 Pendientes sin fecha</h2><ul class="shop its">${inbox.map(itemRow).join('')}</ul></section>` : ''}`;
+  ${over.length ? `<section class="card warncard"><h2> Atrasadas</h2><ul class="shop its">${over.map(itemRow).join('')}</ul></section>` : ''}
+  ${inbox.length ? `<section class="card"><h2> Pendientes sin fecha</h2><ul class="shop its">${inbox.map(itemRow).join('')}</ul></section>` : ''}`;
 }
 
 function viewBali() {
   const n = baliDays(), p = baliProgress(), today = iso(new Date());
   const d = fromIso(S.bali.date);
-  const count = n > 0 ? `<b class="big">${n}</b><span>días para Bali</span>` : n === 0 ? `<b class="big">🌴</b><span>¡Hoy sales a Bali!</span>` : `<b class="big">🌺</b><span>¡Disfrútalo! Llevas ${-n} días allí o de vuelta</span>`;
+  const count = n > 0 ? `<b class="big">${n}</b><span>días para Bali</span>` : n === 0 ? `<b class="big"></b><span>¡Hoy sales a Bali!</span>` : `<b class="big"></b><span>¡Disfrútalo! Llevas ${-n} días allí o de vuelta</span>`;
   const groups = {};
   for (const i of baliItems()) (groups[i.g] = groups[i.g] || []).push(i);
   const html = Object.entries(groups).map(([g, list]) => `<section class="card"><h2>${esc(g)}</h2><ul class="shop its">${list.map(i => {
@@ -132,9 +132,9 @@ function viewBali() {
       <div class="track light"><i style="width:${p.pct}%"></i></div><p class="hsub">${p.done} de ${p.total} cosas listas · ${p.pct} %</p>
       <label class="datepick">Cambiar fecha<input type="date" data-act="balidate" value="${S.bali.date}"></label></section>
     ${html}
-    <section class="card"><h2>➕ Añadir cosa a la lista</h2><div class="row"><input id="bNew" data-keep="bNew" type="text" placeholder="Ej: Reservar masaje" enterkeyhint="done"><button class="btn main" data-act="addbali">Añadir</button></div></section>
-    <section class="card"><h2>🧳 Maleta</h2><ul class="shop its">${pack}</ul><p class="sub">Los enchufes de Indonesia son del mismo tipo que los de España, no necesitas adaptador.</p></section>
-    <section class="card tipcard"><h2>💪 Gym en Bali</h2><p class="sub">Haz la última semana antes de viajar con pesos moderados para llegar fresca. Allí, 3 días de cuerpo libre o bandas (puentes de glúteo, zancadas, hip thrust con mochila) mantienen lo que has ganado. Y come proteína en cada comida.</p></section>`;
+    <section class="card"><h2> Añadir cosa a la lista</h2><div class="row"><input id="bNew" data-keep="bNew" type="text" placeholder="Ej: Reservar masaje" enterkeyhint="done"><button class="btn main" data-act="addbali">Añadir</button></div></section>
+    <section class="card"><h2> Maleta</h2><ul class="shop its">${pack}</ul><p class="sub">Los enchufes de Indonesia son del mismo tipo que los de España, no necesitas adaptador.</p></section>
+    <section class="card tipcard"><h2> Gym en Bali</h2><p class="sub">Haz la última semana antes de viajar con pesos moderados para llegar fresca. Allí, 3 días de cuerpo libre o bandas (puentes de glúteo, zancadas, hip thrust con mochila) mantienen lo que has ganado. Y come proteína en cada comida.</p></section>`;
 }
 
 /* ---------- tablero tipo Pinterest ---------- */
@@ -142,14 +142,14 @@ function viewBoard() {
   const tiles = S.board.map(b => b.type === 'img'
     ? `<figure class="tile img" data-act="delpin" data-v="${b.id}"><img src="${b.src}" alt="" loading="lazy"></figure>`
     : `<figure class="tile txt c${b.c || 1}" data-act="delpin" data-v="${b.id}"><p>${esc(b.t)}</p></figure>`).join('');
-  return `<section class="card"><h2>Mi tablero ✨</h2><p class="sub">Fotos y frases que te motivan. Toca una para borrarla.</p>
-    <div class="row"><label class="btn ghost filebtn">📷 Añadir foto<input type="file" accept="image/*" id="pinFile" hidden></label></div>
+  return `<section class="card"><h2>Mi tablero </h2><p class="sub">Fotos y frases que te motivan. Toca una para borrarla.</p>
+    <div class="row"><label class="btn ghost filebtn"> Añadir foto<input type="file" accept="image/*" id="pinFile" hidden></label></div>
     <div class="row"><input id="pinText" data-keep="pinText" type="text" placeholder="Escribe una meta o frase…" enterkeyhint="done"><button class="btn main" data-act="addpin">Añadir</button></div></section>
     <div class="masonry">${tiles}</div>`;
 }
 
 function viewPlan() {
-  const seg = `<div class="seg"><button class="${ui.planView === 'agenda' ? 'on' : ''}" data-act="pview" data-v="agenda">Agenda</button><button class="${ui.planView === 'bali' ? 'on' : ''}" data-act="pview" data-v="bali">Bali ✈️</button><button class="${ui.planView === 'tablero' ? 'on' : ''}" data-act="pview" data-v="tablero">Tablero</button></div>`;
+  const seg = `<div class="seg"><button class="${ui.planView === 'agenda' ? 'on' : ''}" data-act="pview" data-v="agenda">Agenda</button><button class="${ui.planView === 'bali' ? 'on' : ''}" data-act="pview" data-v="bali">Bali </button><button class="${ui.planView === 'tablero' ? 'on' : ''}" data-act="pview" data-v="tablero">Tablero</button></div>`;
   const body = ui.planView === 'bali' ? viewBali() : ui.planView === 'tablero' ? viewBoard() : viewAgenda();
   const t = { agenda: 'Mi agenda', bali: 'Operación Bali', tablero: 'Mi tablero' }[ui.planView];
   return `<header class="top"><div><p class="eyebrow">Plan</p><h1>${t}</h1></div></header>${seg}${body}`;
@@ -171,7 +171,7 @@ Object.assign(ACT, {
     S.items.push({ id: uid(), kind: ui.formKind, t, d, time: ($('#fTime') || {}).value || '', cat: ui.formCat, done: false });
     delete ui.keep.fTitle; delete ui.keep.fTime; delete ui.keep.fDate;
     if (d) ui.selDay = d;
-    save(); render(); toast('Apuntado ✔');
+    save(); render(); toast('Apuntado ✓');
   },
   delitem: v => { S.items = S.items.filter(i => i.id !== v); save(); render(); },
   addbali: () => { const t = ($('#bNew').value || '').trim(); if (!t) return; S.bali.extra.push({ id: 'x' + uid(), t }); delete ui.keep.bNew; save(); render(); },
@@ -204,7 +204,7 @@ function addPhoto(file) {
     c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
     URL.revokeObjectURL(url);
     S.board.unshift({ id: uid(), type: 'img', src: c.toDataURL('image/jpeg', 0.72) });
-    save(); render(); toast('Foto añadida 📷');
+    save(); render(); toast('Foto añadida ');
   };
   img.onerror = () => toast('No pude leer esa foto');
   img.src = url;

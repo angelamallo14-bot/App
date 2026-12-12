@@ -108,10 +108,10 @@ function mealTotals(ings, f = 1) {
    slot: desayuno | comida | merienda | cena
    ings: [ingrediente, cantidad en g / ml / unidades]         */
 const SLOTS = [
-  { id: 'desayuno', n: 'Desayuno', e: '🥐', share: 0.20 },
-  { id: 'comida',   n: 'Comida',   e: '🍽️', share: 0.35 },
-  { id: 'merienda', n: 'Merienda', e: '🍓', share: 0.15 },
-  { id: 'cena',     n: 'Cena',     e: '🌙', share: 0.30 }
+  { id: 'desayuno', n: 'Desayuno', e: '', share: 0.20 },
+  { id: 'comida',   n: 'Comida',   e: '', share: 0.35 },
+  { id: 'merienda', n: 'Merienda', e: '', share: 0.15 },
+  { id: 'cena',     n: 'Cena',     e: '', share: 0.30 }
 ];
 
 const MEALS_RAW = [

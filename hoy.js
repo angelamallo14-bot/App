@@ -3,7 +3,7 @@
    ========================================================= */
 'use strict';
 
-const HABITS = [['agua', '💧 Beber 2 litros de agua'], ['luz', '☀️ Luz natural al despertar'], ['mov', '🚶 Moverme o pasear'], ['orden', '🧹 10 minutos de orden'], ['pantalla', '📵 Sin redes 30 min antes de dormir']];
+const HABITS = [['agua', ' Beber 2 litros de agua'], ['luz', ' Luz natural al despertar'], ['mov', ' Moverme o pasear'], ['orden', ' 10 minutos de orden'], ['pantalla', ' Sin redes 30 min antes de dormir']];
 const QUOTES = [
   'Poquito a poco, pero todos los días.', 'No hace falta ganas: hace falta empezar.', 'Tu yo del futuro te está mirando. Hazle un favor.',
   'La disciplina es quererte a largo plazo.', 'Hoy solo toca el siguiente paso pequeño.', 'No tienes que ser perfecta, tienes que volver.',
@@ -37,31 +37,31 @@ function viewHoy() {
   const tips = insights()[0];
 
   const baliTile = `<div class="tile t-bali" data-act="go" data-v="plan|bali"><small>Bali · ${fromIso(S.bali.date).getDate()} ${MESES[fromIso(S.bali.date).getMonth()].slice(0, 3)}</small>
-      <b class="huge">${bd > 0 ? bd : '🌴'}</b><span>${bd > 0 ? (bd === 1 ? 'día' : 'días') : bd === 0 ? '¡hoy vuelas!' : '¡disfruta!'}</span>
+      <b class="huge">${bd > 0 ? bd : ''}</b><span>${bd > 0 ? (bd === 1 ? 'día' : 'días') : bd === 0 ? '¡hoy vuelas!' : '¡disfruta!'}</span>
       <div class="track light"><i style="width:${bp.pct}%"></i></div><small>${bp.done}/${bp.total} cosas listas</small></div>`;
   const gymTile = `<div class="tile t-gym" data-act="go" data-v="gym"><small>Gym hoy</small><h3>${r ? esc(r.short) : 'Descanso'}</h3>
-      ${r ? `<div class="mini"><span>${gdone}/${r.ex.length} ejercicios</span></div>` : '<p class="tsub">Día de recuperar. Estira y camina 🌿</p>'}</div>`;
+      ${r ? `<div class="mini"><span>${gdone}/${r.ex.length} ejercicios</span></div>` : '<p class="tsub">Día de recuperar. Estira y camina </p>'}</div>`;
   const foodTile = `<div class="tile t-food" data-act="go" data-v="dieta"><small>Comida</small><div class="ringrow">${ringMini(c.eatK / S.settings.kcal, Math.round(c.eatK / S.settings.kcal * 100) + '%')}<div><b>${fmt(c.eatK)}</b><span>de ${fmt(S.settings.kcal)} kcal</span></div></div>
-      ${nextMeal ? `<p class="tsub">Siguiente: ${nextMeal.slot.e} ${esc(nextMeal.meal.name)}</p>` : '<p class="tsub">¡Todo el menú hecho! 🎉</p>'}</div>`;
+      ${nextMeal ? `<p class="tsub">Siguiente: ${nextMeal.slot.e} ${esc(nextMeal.meal.name)}</p>` : '<p class="tsub">¡Todo el menú hecho! </p>'}</div>`;
   const sleepTile = `<div class="tile t-sleep" data-act="go" data-v="sueno"><small>Sueño</small><div class="two2"><div><span>Despertar</span><b>${plan.wake}</b></div><div><span>Cama</span><b>${plan.bed}</b></div></div></div>`;
   const agendaTile = `<div class="tile t-agenda"><small data-act="go" data-v="plan">Hoy en tu agenda</small>
-      ${agenda.length ? `<ul>${agenda.slice(0, 5).map((a, i) => `<li ${a.go ? `data-act="agogo" data-v="${i}"` : ''}>${esc(a.t)}</li>`).join('')}</ul>` : '<p class="tsub">Nada apuntado. Día libre 🌸</p>'}
-      ${over ? `<p class="late tsub">⏰ ${over} tarea${over > 1 ? 's' : ''} atrasada${over > 1 ? 's' : ''}</p>` : ''}</div>`;
+      ${agenda.length ? `<ul>${agenda.slice(0, 5).map((a, i) => `<li ${a.go ? `data-act="agogo" data-v="${i}"` : ''}>${esc(a.t)}</li>`).join('')}</ul>` : '<p class="tsub">Nada apuntado. Día libre </p>'}
+      ${over ? `<p class="late tsub"> ${over} tarea${over > 1 ? 's' : ''} atrasada${over > 1 ? 's' : ''}</p>` : ''}</div>`;
   const crmTile = `<div class="tile t-crm" data-act="go" data-v="clientes"><small>Clientes · RUNMODE</small><div class="ringrow">${ringMini(contactsToday() / S.crm.goal, contactsToday() + '/' + S.crm.goal)}<div><b>${due}</b><span>seguimiento${due === 1 ? '' : 's'} hoy</span></div></div></div>`;
   const habitTile = `<div class="tile t-habits"><small>Hábitos · ${hcount}/${HABITS.length}</small><ul class="shop its">${HABITS.map(([k, t]) => `<li class="it ${hd[k] ? 'on' : ''}"><label><input type="checkbox" data-hab="${k}" ${hd[k] ? 'checked' : ''}><span class="cb"></span><span class="nm">${t}</span></label></li>`).join('')}</ul></div>`;
   const iaNl = iaNextLesson(), iaDueN = iaDue().length;
-  const iaTile = `<div class="tile t-ia" data-act="go" data-v="ia"><small>Academia IA</small><h3>${iaLevel()[0]}</h3><p class="tsub">${iaNl ? 'Siguiente: ' + esc(iaNl.t) : '¡Camino completado!'}</p>${iaDueN ? `<p class="tsub">🔁 ${iaDueN} tarjeta${iaDueN > 1 ? 's' : ''} para repasar</p>` : ''}</div>`;
+  const iaTile = `<div class="tile t-ia" data-act="go" data-v="ia"><small>Academia IA</small><h3>${iaLevel()[0]}</h3><p class="tsub">${iaNl ? 'Siguiente: ' + esc(iaNl.t) : '¡Camino completado!'}</p>${iaDueN ? `<p class="tsub"> ${iaDueN} tarjeta${iaDueN > 1 ? 's' : ''} para repasar</p>` : ''}</div>`;
   const tipTile = tips ? `<div class="tile t-tip" data-act="go" data-v="gym"><small>Tu coach</small><p>${tips.e} ${esc(tips.t)}</p></div>` : '';
   const quote = `<div class="tile t-quote"><p>${esc(QUOTES[qi])}</p></div>`;
 
-  return `<header class="top hoyh"><div><p class="eyebrow">${fechaLarga(today)}</p><h1>${greeting()} ✨</h1></div><button class="gear" data-act="go" data-v="ajustes" aria-label="Ajustes">${ICONS.gear}</button></header>
-    <div class="chips scroll quick"><button class="chip sm" data-act="dump">🧠 Vaciar la cabeza</button><button class="chip sm" data-act="go" data-v="ia">🎓 Academia IA</button><button class="chip sm" data-act="go" data-v="sueno">🌙 Sueño</button><button class="chip sm" data-act="go" data-v="clientes">💼 RUNMODE</button><button class="chip sm" data-act="go" data-v="feed">✨ Para ti</button></div>
+  return `<header class="top hoyh"><div><p class="eyebrow">${fechaLarga(today)}</p><h1>${greeting()} </h1></div><button class="gear" data-act="go" data-v="ajustes" aria-label="Ajustes">${ICONS.gear}</button></header>
+    <div class="chips scroll quick"><button class="chip sm" data-act="dump"> Vaciar la cabeza</button><button class="chip sm" data-act="go" data-v="ia"> Academia IA</button><button class="chip sm" data-act="go" data-v="sueno"> Sueño</button><button class="chip sm" data-act="go" data-v="clientes"> RUNMODE</button><button class="chip sm" data-act="go" data-v="feed"> Para ti</button></div>
     ${ahoraHero()}
     ${suppRow()}
     ${scoreHero()}
-    <button class="wrapbanner" data-act="wrapped"><span class="wb-e">🎞️</span><span><b>Tu semana, Wrapped</b><small>Toca para ver tu resumen en historias</small></span><span class="wb-a">▶</span></button>
+    <button class="wrapbanner" data-act="wrapped"><span class="wb-e"></span><span><b>Tu semana, Wrapped</b><small>Toca para ver tu resumen en historias</small></span><span class="wb-a">▶</span></button>
     <div class="masonry hoy">${quote}${baliTile}${gymTile}${agendaTile}${foodTile}${habitTile}${iaTile}${sleepTile}${crmTile}${tipTile}</div>
-    <button class="btn wide ghost" data-act="go" data-v="plan|tablero">🖼️ Ver mi tablero</button>`;
+    <button class="btn wide ghost" data-act="go" data-v="plan|tablero"> Ver mi tablero</button>`;
 }
 
 function suppRow() {
@@ -73,7 +73,7 @@ ICONS.gear = '<svg viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/
 Object.assign(ACT, {
   go: v => { const [tab, sub] = v.split('|'); if (tab === 'plan' && sub) go('plan', { planView: sub }); else go(tab); },
   agogo: v => { const today = iso(new Date()), a = autoItems(today)[+v]; if (a && a.go) go(a.go[0], a.go[1]); },
-  savename: () => { S.settings.name = $('#sName').value.trim(); save(); toast('Guardado ✔'); }
+  savename: () => { S.settings.name = $('#sName').value.trim(); save(); toast('Guardado ✓'); }
 });
 document.addEventListener('change', e => {
   const h = e.target.dataset && e.target.dataset.hab;
@@ -86,21 +86,21 @@ document.addEventListener('change', e => {
 function dayScore() {
   const today = iso(new Date()), parts = [];
   const r = ROUTINE.find(x => x.dow === (new Date().getDay() + 6) % 7 + 1);
-  if (r) parts.push({ k: 'gym', n: 'Gym', e: '💪', v: r.ex.filter(e => logToday(e.id)).length / r.ex.length });
-  parts.push({ k: 'food', n: 'Comida', e: '🍽️', v: SLOTS.filter(s => (dayData(today).done || {})[s.id]).length / SLOTS.length });
+  if (r) parts.push({ k: 'gym', n: 'Gym', e: '', v: r.ex.filter(e => logToday(e.id)).length / r.ex.length });
+  parts.push({ k: 'food', n: 'Comida', e: '', v: SLOTS.filter(s => (dayData(today).done || {})[s.id]).length / SLOTS.length });
   const hd = S.habits[today] || {};
-  parts.push({ k: 'habits', n: 'Hábitos', e: '✨', v: HABITS.filter(([k]) => hd[k]).length / HABITS.length });
-  parts.push({ k: 'crm', n: 'RUNMODE', e: '💼', v: Math.min(1, contactsToday() / S.crm.goal) });
-  parts.push({ k: 'ia', n: 'IA', e: '🎓', v: iaStudiedToday() ? 1 : 0 });
-  const st = suppsToday(); parts.push({ k: 'supps', n: 'Suplementos', e: '💊', v: ((st.hierro ? 1 : 0) + (st.magnesio ? 1 : 0)) / 2 });
+  parts.push({ k: 'habits', n: 'Hábitos', e: '', v: HABITS.filter(([k]) => hd[k]).length / HABITS.length });
+  parts.push({ k: 'crm', n: 'RUNMODE', e: '', v: Math.min(1, contactsToday() / S.crm.goal) });
+  parts.push({ k: 'ia', n: 'IA', e: '', v: iaStudiedToday() ? 1 : 0 });
+  const st = suppsToday(); parts.push({ k: 'supps', n: 'Suplementos', e: '', v: ((st.hierro ? 1 : 0) + (st.magnesio ? 1 : 0)) / 2 });
   const rt = S.sleep.routine[today] || {}, nk = Object.keys(rt).filter(k => k[0] === 'n').length;
-  parts.push({ k: 'sleep', n: 'Noche', e: '🌙', v: Math.min(1, nk / NIGHT.length) });
+  parts.push({ k: 'sleep', n: 'Noche', e: '', v: Math.min(1, nk / NIGHT.length) });
   const pct = Math.round(parts.reduce((a, p) => a + p.v, 0) / parts.length * 100);
   return { parts, pct };
 }
 function scoreMsg(p) {
-  return p >= 100 ? ['DÍA PERFECTO 👑', 'Eres una máquina. Hoy lo has bordado.'] : p >= 75 ? ['Casi casi 💫', 'Un último empujón y lo cierras.'] :
-    p >= 40 ? ['Cogiendo ritmo 🔥', 'Vas bien. Sigue sumando.'] : p > 0 ? ['Arrancando 🌱', 'Lo difícil ya está hecho: empezar.'] : ['Un día nuevo ✨', 'Toca cualquier cosa de abajo y empieza a sumar.'];
+  return p >= 100 ? ['DÍA PERFECTO ', 'Eres una máquina. Hoy lo has bordado.'] : p >= 75 ? ['Casi casi ', 'Un último empujón y lo cierras.'] :
+    p >= 40 ? ['Cogiendo ritmo ', 'Vas bien. Sigue sumando.'] : p > 0 ? ['Arrancando ', 'Lo difícil ya está hecho: empezar.'] : ['Un día nuevo ', 'Toca cualquier cosa de abajo y empieza a sumar.'];
 }
 function scoreHero() {
   const { parts, pct } = dayScore(), [t, s] = scoreMsg(pct);
@@ -111,8 +111,8 @@ function scoreHero() {
   const r = 52, c = 2 * Math.PI * r, o = c * (1 - pct / 100);
   return `<section class="scorehero ${pct >= 100 ? 'gold' : ''}"><div class="aurora"></div>
     <div class="sc-ring"><svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="${r}" class="rbg"/><circle cx="60" cy="60" r="${r}" class="rfg" stroke-dasharray="${c.toFixed(1)}" stroke-dashoffset="${o.toFixed(1)}" transform="rotate(-90 60 60)"/></svg><b>${pct}<small>%</small></b></div>
-    <div class="sc-txt"><p class="eyebrow">Tu día</p><h2>${t}</h2><p>${s}</p>${streak ? `<span class="streak">🔥 ${streak} día${streak > 1 ? 's' : ''} seguido${streak > 1 ? 's' : ''} por encima del 70 %</span>` : ''}</div>
-    <div class="sc-parts">${parts.map(p => `<span class="${p.v >= 1 ? 'full' : ''}" title="${p.n}">${p.e}<i style="--v:${Math.round(p.v * 100)}%"></i></span>`).join('')}</div></section>`;
+    <div class="sc-txt"><p class="eyebrow">Tu día</p><h2>${t}</h2><p>${s}</p>${streak ? `<span class="streak"> ${streak} día${streak > 1 ? 's' : ''} seguido${streak > 1 ? 's' : ''} por encima del 70 %</span>` : ''}</div>
+    <div class="sc-parts">${parts.map(p => `<span class="${p.v >= 1 ? 'full' : ''}" title="${p.n}">${p.n}<i style="--v:${Math.round(p.v * 100)}%"></i></span>`).join('')}</div></section>`;
 }
 
 /* Confeti (canvas) */
@@ -136,11 +136,11 @@ function checkCelebrations() {
   const today = iso(new Date()); S.cel = S.cel || {};
   const r = ROUTINE.find(x => x.dow === (new Date().getDay() + 6) % 7 + 1), hd = S.habits[today] || {};
   const conds = [
-    ['gym', r && r.ex.every(e => logToday(e.id)), '💪 ¡Entreno completo! Qué bestia'],
-    ['food', SLOTS.every(s => (dayData(today).done || {})[s.id]), '🍽️ ¡Menú del día completado!'],
-    ['habits', HABITS.every(([k]) => hd[k]), '✨ ¡Todos los hábitos hechos!'],
-    ['crm', contactsToday() >= S.crm.goal, '💼 ¡Objetivo de RUNMODE cumplido!'],
-    ['perfect', dayScore().pct >= 100, '👑 ¡DÍA PERFECTO!']
+    ['gym', r && r.ex.every(e => logToday(e.id)), ' ¡Entreno completo! Qué bestia'],
+    ['food', SLOTS.every(s => (dayData(today).done || {})[s.id]), ' ¡Menú del día completado!'],
+    ['habits', HABITS.every(([k]) => hd[k]), ' ¡Todos los hábitos hechos!'],
+    ['crm', contactsToday() >= S.crm.goal, ' ¡Objetivo de RUNMODE cumplido!'],
+    ['perfect', dayScore().pct >= 100, ' ¡DÍA PERFECTO!']
   ];
   let fire = null;
   for (const [k, ok, msg] of conds) { const key = today + k; if (ok && !S.cel[key]) { S.cel[key] = 1; save(); if (celebInit) fire = msg; } }
@@ -150,6 +150,6 @@ function checkCelebrations() {
 function splash() {
   try { if (sessionStorage.getItem('splash')) return; sessionStorage.setItem('splash', '1'); } catch (e) { /* sin sessionStorage */ }
   const el = document.createElement('div'); el.id = 'splash';
-  el.innerHTML = `<div><div class="logo">✨</div><h1>Mi Plan</h1><p>${greeting().replace(/&[a-z#0-9]+;/g, '')}</p></div>`;
+  el.innerHTML = `<div><h1>Mi Plan</h1><p>${greeting().replace(/&[a-z#0-9]+;/g, '')}</p></div>`;
   document.body.appendChild(el); setTimeout(() => el.classList.add('out'), 1100); setTimeout(() => el.remove(), 1700);
 }

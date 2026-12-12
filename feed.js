@@ -6,7 +6,7 @@
 'use strict';
 
 const LIB = {
-  gym: ['🍑 Gym', [
+  gym: [' Gym', [
     'En el hip thrust, haz una pausa de 1 segundo arriba y aprieta el glúteo como si quisieras partir una nuez.',
     'Para crecer, sube el peso poquito a poco: 2,5 kg más cada pocas semanas ya es un progreso enorme.',
     'Bajar lento (3 segundos) cuenta tanto como subir. Haz la fase de bajada con control.',
@@ -17,7 +17,7 @@ const LIB = {
     'Apunta el peso de cada ejercicio. Lo que no se mide, no se puede mejorar.',
     'Calienta con 1-2 series ligeras del primer ejercicio. Tu glúteo te lo agradece.'
   ]],
-  food: ['🥗 Comida', [
+  food: [' Comida', [
     'Busca proteína en cada comida: huevos, pescado, pollo, legumbres, skyr. Reparte los gramos a lo largo del día.',
     'El hierro se absorbe mejor con vitamina C: una naranja o un kiwi junto a tu comida o tu pastilla.',
     'El café y el té justo después de comer pueden reducir la absorción del hierro. Espera una hora.',
@@ -26,7 +26,7 @@ const LIB = {
     'Las lentejas y los garbanzos llevan proteína y fibra: un bote cocido es una comida resuelta.',
     'Beber agua a lo largo del día mejora la energía y el hambre falsa. Deja una botella a la vista.'
   ]],
-  sleep: ['😴 Sueño', [
+  sleep: [' Sueño', [
     'La luz natural en los primeros 30 minutos del día pone en hora tu reloj interno.',
     'Levántate a la misma hora todos los días, incluso el fin de semana (con 1 hora de margen).',
     'Carga el móvil lejos de la cama: si no lo tienes al lado, no haces scroll a las 3.',
@@ -34,7 +34,7 @@ const LIB = {
     'Adelanta tu hora de despertar 15 minutos cada pocos días. Los cambios pequeños se quedan.',
     'Dormir 7-9 horas es donde el músculo se recupera y crece. No es tiempo perdido.'
   ]],
-  work: ['💼 RUNMODE', [
+  work: [' RUNMODE', [
     'Un mensaje corto y concreto se contesta más que uno largo. Una idea, una pregunta.',
     'El seguimiento es donde se cierra: muchas ventas llegan después del segundo o tercer mensaje.',
     'Antes de escribir, mira 30 segundos su perfil o su web y menciona algo concreto de su negocio.',
@@ -43,7 +43,7 @@ const LIB = {
     'Cinco contactos al día son 25 a la semana. La constancia gana al talento.',
     'Pídele a tus clientes contentos que te recomienden: es la forma más fácil de conseguir otros.'
   ]],
-  focus: ['🧠 Foco', [
+  focus: [' Foco', [
     'Si algo te lleva menos de 2 minutos, hazlo ya. Si no, apúntalo y suéltalo.',
     'Elige solo 3 cosas importantes para hoy. Lo demás es extra.',
     'Empieza por lo que más pereza te da, con un temporizador de 10 minutos. Solo 10.',
@@ -52,11 +52,11 @@ const LIB = {
   ]]
 };
 const CHALLENGES = [
-  ['💧', 'Bebe un vaso de agua ahora mismo.'], ['🧹', 'Ordena tu escritorio durante 2 minutos. Solo 2.'], ['🤸', 'Haz 15 sentadillas ahora.'],
-  ['🧘', 'Respira hondo: inhala 4 segundos, aguanta 4, suelta 6. Repite 5 veces.'], ['📵', 'Deja el móvil bocabajo 10 minutos.'], ['☀️', 'Asómate a una ventana y mira lejos durante 1 minuto.'],
-  ['🍑', 'Haz 20 puentes de glúteo en el suelo.'], ['✍️', 'Escribe 3 cosas que te han salido bien esta semana.'], ['🚶', 'Camina 5 minutos, aunque sea por casa.'],
-  ['🗂️', 'Borra 10 fotos o capturas que no necesites.'], ['💌', 'Escribe a alguien a quien le debas un mensaje.'], ['🧴', 'Prepara hoy la ropa y la bolsa de gym de mañana.'],
-  ['🤲', 'Estira cadera y isquios 2 minutos.'], ['🥜', 'Prepárate una merienda con proteína para mañana.'], ['📅', 'Mira tu agenda de mañana y elige tu primera tarea.']
+  ['', 'Bebe un vaso de agua ahora mismo.'], ['', 'Ordena tu escritorio durante 2 minutos. Solo 2.'], ['', 'Haz 15 sentadillas ahora.'],
+  ['', 'Respira hondo: inhala 4 segundos, aguanta 4, suelta 6. Repite 5 veces.'], ['', 'Deja el móvil bocabajo 10 minutos.'], ['', 'Asómate a una ventana y mira lejos durante 1 minuto.'],
+  ['', 'Haz 20 puentes de glúteo en el suelo.'], ['', 'Escribe 3 cosas que te han salido bien esta semana.'], ['', 'Camina 5 minutos, aunque sea por casa.'],
+  ['', 'Borra 10 fotos o capturas que no necesites.'], ['', 'Escribe a alguien a quien le debas un mensaje.'], ['', 'Prepara hoy la ropa y la bolsa de gym de mañana.'],
+  ['', 'Estira cadera y isquios 2 minutos.'], ['', 'Prepárate una merienda con proteína para mañana.'], ['', 'Mira tu agenda de mañana y elige tu primera tarea.']
 ];
 const BALI_WORDS = [
   ['Selamat pagi', 'Buenos días'], ['Terima kasih', 'Gracias'], ['Sama-sama', 'De nada'], ['Permisi', 'Con permiso / perdona'], ['Berapa harganya?', '¿Cuánto cuesta?'],
@@ -80,8 +80,8 @@ function xpGain(n, silent) {
   const before = lvlOf(S.xp); S.xp = (S.xp || 0) + n;
   const f = S.feed = S.feed || { saved: [], days: {} }, t = iso(new Date()); f.days[t] = (f.days[t] || 0) + 1;
   save();
-  if (lvlOf(S.xp) > before) { confetti(); toast(`¡Nivel ${lvlOf(S.xp)}! ${LEVELS[Math.min(lvlOf(S.xp) - 1, 4)]} ✨`); }
-  else if (f.days[t] === 20) toast('20 microcosas útiles hoy 🌸 Eso sí que es un buen scroll');
+  if (lvlOf(S.xp) > before) { confetti(); toast(`¡Nivel ${lvlOf(S.xp)}! ${LEVELS[Math.min(lvlOf(S.xp) - 1, 4)]} `); }
+  else if (f.days[t] === 20) toast('20 microcosas útiles hoy  Eso sí que es un buen scroll');
   else if (!silent) toast(`+${n} XP`);
   const hd = $('#xpbar'); if (hd) paintXp();
 }
@@ -89,7 +89,7 @@ function feedStreak() { const f = (S.feed || {}).days || {}; let n = 0, d = iso(
 function xpInfo() { const xp = S.xp || 0, l = lvlOf(xp), a = (l - 1) ** 2 * 40, b = l ** 2 * 40; return { xp, l, pct: clamp((xp - a) / (b - a), 0, 1) * 100, to: b - xp }; }
 function paintXp() {
   const i = xpInfo(), el = $('#xpbar'); if (!el) return;
-  el.innerHTML = `<div><b>Nivel ${i.l}</b> · ${LEVELS[Math.min(i.l - 1, 4)]}</div><div class="xtr"><i style="width:${i.pct}%"></i></div><small>${i.xp} XP · ${feedStreak() ? '🔥 ' + feedStreak() + ' d' : 'haz 3 para empezar racha'}</small>`;
+  el.innerHTML = `<div><b>Nivel ${i.l}</b> · ${LEVELS[Math.min(i.l - 1, 4)]}</div><div class="xtr"><i style="width:${i.pct}%"></i></div><small>${i.xp} XP · ${feedStreak() ? ' ' + feedStreak() + ' d' : 'haz 3 para empezar racha'}</small>`;
 }
 
 /* ---------- generación del feed ---------- */
@@ -97,15 +97,15 @@ const FEED = { n: 0, q: [], seen: new Set(), mesh: 0 };
 const pick = a => a[Math.floor(Math.random() * a.length)];
 function personalCards() {
   const out = [];
-  nextActions().slice(0, 4).forEach((n, i) => out.push({ id: 'p' + Date.now() + i, kind: 'personal', chip: '⚡ Para ti ahora', e: n.e, big: n.title, small: n.sub, a: n.a, btn: n.btn, xp: 15 }));
+  nextActions().slice(0, 4).forEach((n, i) => out.push({ id: 'p' + Date.now() + i, kind: 'personal', chip: ' Para ti ahora', e: n.e, big: n.title, small: n.sub, a: n.a, btn: n.btn, xp: 15 }));
   return out;
 }
 function randomCard() {
   const r = Math.random(), id = 'c' + (++FEED.n) + Math.random().toString(36).slice(2, 5);
-  if (r < .22) { const [e, t] = pick(CHALLENGES); return { id, kind: 'challenge', chip: '⏱️ Reto de 2 minutos', e, big: t, btn: 'Hecho ✓', xp: 10 }; }
-  if (r < .40) { const [q, o, c, ex] = pick(QUIZ); return { id, kind: 'quiz', chip: '❓ Quiz rápido', e: '🤔', big: q, opts: o, ok: c, small: ex, xp: 15 }; }
-  if (r < .52) { const [w, m] = pick(BALI_WORDS); return { id, kind: 'word', chip: '🌴 Indonesio para Bali', e: '🗣️', big: w, small: m, btn: 'Lo he dicho en alto ✓', xp: 8 }; }
-  if (r < .60) { const q = pick(QUOTES); return { id, kind: 'quote', chip: '✨ Para ti', e: '💛', big: q, xp: 0 }; }
+  if (r < .22) { const [e, t] = pick(CHALLENGES); return { id, kind: 'challenge', chip: ' Reto de 2 minutos', e, big: t, btn: 'Hecho ✓', xp: 10 }; }
+  if (r < .40) { const [q, o, c, ex] = pick(QUIZ); return { id, kind: 'quiz', chip: ' Quiz rápido', e: '', big: q, opts: o, ok: c, small: ex, xp: 15 }; }
+  if (r < .52) { const [w, m] = pick(BALI_WORDS); return { id, kind: 'word', chip: ' Indonesio para Bali', e: '', big: w, small: m, btn: 'Lo he dicho en alto ✓', xp: 8 }; }
+  if (r < .60) { const q = pick(QUOTES); return { id, kind: 'quote', chip: ' Para ti', e: '', big: q, xp: 0 }; }
   const k = pick(Object.keys(LIB)), [chip, arr] = LIB[k], t = pick(arr);
   return { id: 'l' + k + arr.indexOf(t), kind: 'tip', chip, e: chip.split(' ')[0], big: t, btn: 'Me sirve ✓', xp: 5 };
 }
@@ -126,7 +126,7 @@ function cardHTML(c) {
   return `<section class="fcard m${m}" id="${c.id}"><div class="fmesh"></div>
     <div class="ftop"><span class="fchip">${esc(c.chip)}</span></div>
     <div class="fbody"><div class="fe">${c.e}</div>${body}${btn}</div>
-    <div class="frail"><button class="${saved ? 'on' : ''}" data-act="fsave" data-v="${c.id}" aria-label="Guardar">♥</button><button data-act="fshare" data-v="${c.id}" aria-label="Compartir">➤</button><button data-act="fnext" data-v="${c.id}" aria-label="Siguiente">⌄</button></div>
+    <div class="frail"><button class="${saved ? 'on' : ''}" data-act="fsave" data-v="${c.id}" aria-label="Guardar">${saved ? 'Guardado' : 'Guardar'}</button><button data-act="fshare" data-v="${c.id}" aria-label="Compartir">Compartir</button><button data-act="fnext" data-v="${c.id}" aria-label="Siguiente">Siguiente</button></div>
     <p class="fhint">desliza ↑</p></section>`;
 }
 const CARDS = {};
@@ -134,7 +134,7 @@ function appendCards(n) { const box = $('#feedbox'); if (!box) return; nextCards
 
 function viewFeed() {
   FEED.started = false; FEED.seen = new Set();
-  return `<div class="fhead"><div id="xpbar"></div><button class="chip sm" data-act="fsaved">♥ Guardados</button></div><div class="feed" id="feedbox"></div>`;
+  return `<div class="fhead"><div id="xpbar"></div><button class="chip sm" data-act="fsaved"> Guardados</button></div><div class="feed" id="feedbox"></div>`;
 }
 function feedInit() {
   paintXp(); appendCards(6);
@@ -157,18 +157,18 @@ Object.assign(ACT, {
     el.classList.add('done'); const ok = +i === c.ok;
     el.querySelectorAll('.fopt').forEach((b, k) => b.classList.add(k === c.ok ? 'right' : (k === +i ? 'wrong' : 'dim')));
     el.querySelector('.fexp').hidden = false;
-    if (ok) { xpGain(c.xp); if (navigator.vibrate) navigator.vibrate(30); } else toast('Casi. Mira la explicación 👇');
+    if (ok) { xpGain(c.xp); if (navigator.vibrate) navigator.vibrate(30); } else toast('Casi. Mira la explicación ');
   },
   fsave: v => {
     const c = CARDS[v]; if (!c) return; const f = S.feed = S.feed || { saved: [], days: {} };
     const k = f.saved.findIndex(s => s.big === c.big); if (k >= 0) f.saved.splice(k, 1); else f.saved.unshift({ big: c.big, chip: c.chip, e: c.e });
-    save(); document.querySelector(`#${v} [data-act=fsave]`).classList.toggle('on', k < 0); toast(k < 0 ? 'Guardado ♥' : 'Quitado de guardados');
+    save(); document.querySelector(`#${v} [data-act=fsave]`).classList.toggle('on', k < 0); toast(k < 0 ? 'Guardado ' : 'Quitado de guardados');
   },
   fshare: v => { const c = CARDS[v]; if (!c) return; const t = `${c.e} ${c.big}${c.small && c.kind !== 'quiz' ? '\n' + c.small : ''}`; if (navigator.share) navigator.share({ text: t }).catch(() => {}); else copyText(t); },
   fnext: v => { const el = document.getElementById(v), nx = el && el.nextElementSibling; if (nx) nx.scrollIntoView({ behavior: 'smooth' }); },
   fsaved: () => {
     const l = (S.feed || {}).saved || []; let s = $('#sheet'); if (!s) { s = document.createElement('div'); s.id = 'sheet'; document.body.appendChild(s); }
     s.className = 'sheet show';
-    s.innerHTML = `<div class="sheetin"><div class="grab"></div><div class="top"><h2>♥ Guardados</h2><button class="x" data-act="dumpclose">✕</button></div>${l.length ? `<ul class="dumplist">${l.map(x => `<li><span>${x.e}</span><div><b>${esc(x.big)}</b><small>${esc(x.chip)}</small></div></li>`).join('')}</ul>` : '<p class="sub">Aún no has guardado nada. Toca el corazón en cualquier tarjeta.</p>'}</div>`;
+    s.innerHTML = `<div class="sheetin"><div class="grab"></div><div class="top"><h2> Guardados</h2><button class="x" data-act="dumpclose">✕</button></div>${l.length ? `<ul class="dumplist">${l.map(x => `<li><span>${x.e}</span><div><b>${esc(x.big)}</b><small>${esc(x.chip)}</small></div></li>`).join('')}</ul>` : '<p class="sub">Aún no has guardado nada. Toca el corazón en cualquier tarjeta.</p>'}</div>`;
   }
 });
