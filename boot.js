@@ -1,7 +1,7 @@
 /* Arranque de la app (se carga el último) */
 'use strict';
-$('.tabbar').innerHTML = [['hoy', 'Hoy'], ['dieta', 'Dieta'], ['gym', 'Gym'], ['plan', 'Plan'], ['sueno', 'Sueño'], ['clientes', 'Clientes']]
-  .map(([k, n]) => `<button data-tab="${k}">${ICONS[k]}<span>${n}</span></button>`).join('');
+$('.tabbar').innerHTML = [['hoy', 'Hoy'], ['dieta', 'Dieta'], ['feed', 'Para ti'], ['gym', 'Gym'], ['plan', 'Plan']]
+  .map(([k, n]) => `<button data-tab="${k}" class="${k === 'feed' ? 'fab' : ''}">${ICONS[k]}<span>${n}</span></button>`).join('');
 applyTheme();
 matchMedia('(prefers-color-scheme: dark)').addEventListener?.('change', applyTheme);
 evalSleep(true);

@@ -6,7 +6,7 @@
 
 const KEY = 'miplan.v1';
 const DEFAULTS = () => ({
-  settings: { kcal: 2200, prot: 105, theme: 'auto', name: '' },
+  settings: { kcal: 2200, prot: 105, theme: 'dark', name: '' },
   plan: {},   // plan['2026-12-12'] = { desayuno:'d1', comida:'c3', ... }
   day: {},    // day['2026-12-12'] = { done:{slot:{k,p}}, free:[{id,t,k,p}] }
   logs: {},   // logs[ejercicio] = [{d:'2026-12-12', w:60}]
@@ -19,7 +19,10 @@ const DEFAULTS = () => ({
   leads: [],
   crm: { pitch: '', goal: 5, contacts: {} },
   bw: [],     // peso corporal [{d,w}]
-  habits: {}  // habits['2026-12-12'] = {agua:true,...}
+  habits: {}, // habits['2026-12-12'] = {agua:true,...}
+  supps: {},  // supps['2026-12-12'] = {hierro:true, magnesio:true}
+  xp: 0,
+  feed: { saved: [], days: {} }
 });
 const MERGE_KEYS = ['settings', 'bali', 'sleep', 'alarm', 'crm'];
 function mergeState(raw) {
@@ -324,6 +327,7 @@ function chartSVG(exId, series, unit = 'kg') {
    RENDER
    ========================================================= */
 const ICONS = {
+  feed: '<svg viewBox="0 0 24 24"><path d="M12 3l1.800 5.200L19 10l-5.200 1.800L12 17l-1.800-5.200L5 10l5.200-1.800zM18.500 16l.8 2.200 2.200.8-2.200.8-.8 2.200-.8-2.200-2.200-.8 2.200-.8z"/></svg>',
   hoy: '<svg viewBox="0 0 24 24"><path d="M4 11l8-7 8 7v8a1 1 0 0 1-1 1h-4v-5H9v5H5a1 1 0 0 1-1-1z"/></svg>',
   plan: '<svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="15" rx="3"/><path d="M4 10h16M9 3v4M15 3v4"/></svg>',
   sueno: '<svg viewBox="0 0 24 24"><path d="M20 14.500A8 8 0 0 1 9.500 4 8 8 0 1 0 20 14.500Z"/></svg>',
@@ -337,9 +341,10 @@ const ICONS = {
 function render() {
   const y = window.scrollY;
   const main = $('#main');
-  main.innerHTML = ({ hoy: viewHoy, dieta: viewDieta, gym: viewGym, plan: viewPlan, sueno: viewSueno, clientes: viewClientes, ajustes: viewAjustes })[ui.tab]();
+  main.innerHTML = ({ hoy: viewHoy, dieta: viewDieta, feed: viewFeed, gym: viewGym, plan: viewPlan, sueno: viewSueno, clientes: viewClientes, ajustes: viewAjustes })[ui.tab]();
   document.querySelectorAll('.tabbar button').forEach(b => b.classList.toggle('on', b.dataset.tab === ui.tab));
   main.dataset.tab = ui.tab;
+  if (ui.tab === 'feed') feedInit();
   // recupera lo que estabas escribiendo si se vuelve a pintar la pantalla
   main.querySelectorAll('[data-keep]').forEach(el => { const k = ui.keep[el.dataset.keep]; if (k !== undefined) el.value = k; });
   window.scrollTo(0, y);
@@ -518,9 +523,9 @@ function viewAjustes() {
 /* ---------- tema ---------- */
 function applyTheme() {
   const t = S.settings.theme;
-  document.documentElement.dataset.theme = t === 'auto' ? '' : t;
   const dark = t === 'dark' || (t === 'auto' && matchMedia('(prefers-color-scheme: dark)').matches);
-  const m = $('meta[name=theme-color]'); if (m) m.content = dark ? '#17111a' : '#fff4f7';
+  document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+  const m = $('meta[name=theme-color]'); if (m) m.content = dark ? '#0b0710' : '#fff4f7';
 }
 
 /* ---------- toast ---------- */

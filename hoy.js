@@ -53,12 +53,19 @@ function viewHoy() {
   const quote = `<div class="tile t-quote"><p>${esc(QUOTES[qi])}</p></div>`;
 
   return `<header class="top hoyh"><div><p class="eyebrow">${fechaLarga(today)}</p><h1>${greeting()} ✨</h1></div><button class="gear" data-act="go" data-v="ajustes" aria-label="Ajustes">${ICONS.gear}</button></header>
+    <div class="chips scroll quick"><button class="chip sm" data-act="dump">🧠 Vaciar la cabeza</button><button class="chip sm" data-act="go" data-v="sueno">🌙 Sueño</button><button class="chip sm" data-act="go" data-v="clientes">💼 RUNMODE</button><button class="chip sm" data-act="go" data-v="feed">✨ Para ti</button></div>
+    ${ahoraHero()}
+    ${suppRow()}
     ${scoreHero()}
     <button class="wrapbanner" data-act="wrapped"><span class="wb-e">🎞️</span><span><b>Tu semana, Wrapped</b><small>Toca para ver tu resumen en historias</small></span><span class="wb-a">▶</span></button>
     <div class="masonry hoy">${quote}${baliTile}${gymTile}${agendaTile}${foodTile}${habitTile}${sleepTile}${crmTile}${tipTile}</div>
     <button class="btn wide ghost" data-act="go" data-v="plan|tablero">🖼️ Ver mi tablero</button>`;
 }
 
+function suppRow() {
+  const t = suppsToday();
+  return `<div class="suppr">${SUPPS.map(([k, e, n, w]) => `<label class="supp ${t[k] ? 'on' : ''}"><input type="checkbox" data-supp="${k}" ${t[k] ? 'checked' : ''}><span class="cb"></span><span>${e} ${n}<small>${w}</small></span></label>`).join('')}</div>`;
+}
 ICONS.gear = '<svg viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg>';
 
 Object.assign(ACT, {
@@ -82,6 +89,7 @@ function dayScore() {
   const hd = S.habits[today] || {};
   parts.push({ k: 'habits', n: 'Hábitos', e: '✨', v: HABITS.filter(([k]) => hd[k]).length / HABITS.length });
   parts.push({ k: 'crm', n: 'RUNMODE', e: '💼', v: Math.min(1, contactsToday() / S.crm.goal) });
+  const st = suppsToday(); parts.push({ k: 'supps', n: 'Suplementos', e: '💊', v: ((st.hierro ? 1 : 0) + (st.magnesio ? 1 : 0)) / 2 });
   const rt = S.sleep.routine[today] || {}, nk = Object.keys(rt).filter(k => k[0] === 'n').length;
   parts.push({ k: 'sleep', n: 'Noche', e: '🌙', v: Math.min(1, nk / NIGHT.length) });
   const pct = Math.round(parts.reduce((a, p) => a + p.v, 0) / parts.length * 100);

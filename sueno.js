@@ -65,6 +65,7 @@ function viewSueno() {
   }).join('');
   const avg = avgSleepMin();
   const chk = (list, kind) => list.map(([k, t]) => `<li class="it ${rt[kind + k] ? 'on' : ''}"><label><input type="checkbox" data-rt="${kind}${k}" ${rt[kind + k] ? 'checked' : ''}><span class="cb"></span><span class="nm">${t}</span></label></li>`).join('');
+  const suppItem = k => { const sp = SUPPS.find(x => x[0] === k), on = suppsToday()[k]; return `<li class="it ${on ? 'on' : ''}"><label><input type="checkbox" data-supp="${k}" ${on ? 'checked' : ''}><span class="cb"></span><span class="nm">${sp[1]} ${sp[2]}<small class="when">${esc(sp[4])}</small></span></label></li>`; };
   const hour = new Date().getHours();
   const hello = hour >= 21 || hour < 5 ? 'Ya es hora de ir bajando el ritmo 🌙' : 'Tu horario de hoy';
   return `<header class="top"><div><p class="eyebrow">Sueño</p><h1>Mi descanso</h1></div></header>
@@ -80,8 +81,8 @@ function viewSueno() {
     <div class="row"><label class="fld half">Me acosté<input type="time" id="lBed" value="${cur.bed || ''}"></label><label class="fld half">Me levanté<input type="time" id="lWake" value="${cur.wake || ''}"></label></div>
     <button class="btn ghost wide" data-act="slog">Guardar horas</button>
     ${rows ? `<ul class="sleeplog">${rows}</ul>` : ''}</section>
-  <section class="card"><h2>🌙 Rutina de noche</h2><ul class="shop its">${chk(NIGHT, 'n')}</ul>
-    <h2 style="margin-top:14px">☀️ Rutina de mañana</h2><ul class="shop its">${chk(MORNING, 'm')}</ul></section>
+  <section class="card"><h2>🌙 Rutina de noche</h2><ul class="shop its">${chk(NIGHT, 'n')}${suppItem('magnesio')}</ul>
+    <h2 style="margin-top:14px">☀️ Rutina de mañana</h2><ul class="shop its">${suppItem('hierro')}${chk(MORNING, 'm')}</ul></section>
   <section class="card"><h2>⏰ Alarma de mesita (respaldo)</h2>
     <p class="sub">Deja el móvil cargando, con esta pantalla abierta y el volumen del móvil al máximo. A la hora, suena fuerte y no para hasta que resuelves unas sumas. No sustituye a tu alarma del reloj: úsala <b>además</b>.</p>
     <div class="row"><input type="time" id="aTime" value="${S.alarm.time}"><button class="btn main" data-act="aarm">Activar</button></div>
