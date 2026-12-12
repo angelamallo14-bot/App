@@ -31,7 +31,7 @@ const BALI_LIST = [
     ['Mirar con tu médico o un centro de vacunación internacional qué necesitas', 30],
     ['Botiquín: protector solar, repelente, rehidratación, antidiarreico', 7]
   ]],
-  ['Trabajo y clientes (Ramón)', [
+  ['Trabajo y clientes (RUNMODE)', [
     ['Avisar de tus fechas fuera y dejar un plan de contacto', 14],
     ['Programar seguimientos de leads para antes de irte', 10],
     ['Respuesta automática de correo y mensajes preparada', 3]

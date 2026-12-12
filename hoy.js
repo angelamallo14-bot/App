@@ -47,12 +47,13 @@ function viewHoy() {
   const agendaTile = `<div class="tile t-agenda"><small data-act="go" data-v="plan">Hoy en tu agenda</small>
       ${agenda.length ? `<ul>${agenda.slice(0, 5).map((a, i) => `<li ${a.go ? `data-act="agogo" data-v="${i}"` : ''}>${esc(a.t)}</li>`).join('')}</ul>` : '<p class="tsub">Nada apuntado. Día libre 🌸</p>'}
       ${over ? `<p class="late tsub">⏰ ${over} tarea${over > 1 ? 's' : ''} atrasada${over > 1 ? 's' : ''}</p>` : ''}</div>`;
-  const crmTile = `<div class="tile t-crm" data-act="go" data-v="clientes"><small>Clientes · Ramón</small><div class="ringrow">${ringMini(contactsToday() / S.crm.goal, contactsToday() + '/' + S.crm.goal)}<div><b>${due}</b><span>seguimiento${due === 1 ? '' : 's'} hoy</span></div></div></div>`;
+  const crmTile = `<div class="tile t-crm" data-act="go" data-v="clientes"><small>Clientes · RUNMODE</small><div class="ringrow">${ringMini(contactsToday() / S.crm.goal, contactsToday() + '/' + S.crm.goal)}<div><b>${due}</b><span>seguimiento${due === 1 ? '' : 's'} hoy</span></div></div></div>`;
   const habitTile = `<div class="tile t-habits"><small>Hábitos · ${hcount}/${HABITS.length}</small><ul class="shop its">${HABITS.map(([k, t]) => `<li class="it ${hd[k] ? 'on' : ''}"><label><input type="checkbox" data-hab="${k}" ${hd[k] ? 'checked' : ''}><span class="cb"></span><span class="nm">${t}</span></label></li>`).join('')}</ul></div>`;
   const tipTile = tips ? `<div class="tile t-tip" data-act="go" data-v="gym"><small>Tu coach</small><p>${tips.e} ${esc(tips.t)}</p></div>` : '';
   const quote = `<div class="tile t-quote"><p>${esc(QUOTES[qi])}</p></div>`;
 
   return `<header class="top hoyh"><div><p class="eyebrow">${fechaLarga(today)}</p><h1>${greeting()} ✨</h1></div><button class="gear" data-act="go" data-v="ajustes" aria-label="Ajustes">${ICONS.gear}</button></header>
+    ${scoreHero()}
     <div class="masonry hoy">${quote}${baliTile}${gymTile}${agendaTile}${foodTile}${habitTile}${sleepTile}${crmTile}${tipTile}</div>
     <button class="btn wide ghost" data-act="go" data-v="plan|tablero">🖼️ Ver mi tablero</button>`;
 }
@@ -68,3 +69,75 @@ document.addEventListener('change', e => {
   const h = e.target.dataset && e.target.dataset.hab;
   if (h) { const d = iso(new Date()), o = S.habits[d] = S.habits[d] || {}; if (e.target.checked) o[h] = true; else delete o[h]; save(); render(); }
 });
+
+/* =========================================================
+   EFECTO WOW: puntuación del día, confeti y animaciones
+   ========================================================= */
+function dayScore() {
+  const today = iso(new Date()), parts = [];
+  const r = ROUTINE.find(x => x.dow === (new Date().getDay() + 6) % 7 + 1);
+  if (r) parts.push({ k: 'gym', n: 'Gym', e: '💪', v: r.ex.filter(e => logToday(e.id)).length / r.ex.length });
+  parts.push({ k: 'food', n: 'Comida', e: '🍽️', v: SLOTS.filter(s => (dayData(today).done || {})[s.id]).length / SLOTS.length });
+  const hd = S.habits[today] || {};
+  parts.push({ k: 'habits', n: 'Hábitos', e: '✨', v: HABITS.filter(([k]) => hd[k]).length / HABITS.length });
+  parts.push({ k: 'crm', n: 'RUNMODE', e: '💼', v: Math.min(1, contactsToday() / S.crm.goal) });
+  const rt = S.sleep.routine[today] || {}, nk = Object.keys(rt).filter(k => k[0] === 'n').length;
+  parts.push({ k: 'sleep', n: 'Noche', e: '🌙', v: Math.min(1, nk / NIGHT.length) });
+  const pct = Math.round(parts.reduce((a, p) => a + p.v, 0) / parts.length * 100);
+  return { parts, pct };
+}
+function scoreMsg(p) {
+  return p >= 100 ? ['DÍA PERFECTO 👑', 'Eres una máquina. Hoy lo has bordado.'] : p >= 75 ? ['Casi casi 💫', 'Un último empujón y lo cierras.'] :
+    p >= 40 ? ['Cogiendo ritmo 🔥', 'Vas bien. Sigue sumando.'] : p > 0 ? ['Arrancando 🌱', 'Lo difícil ya está hecho: empezar.'] : ['Un día nuevo ✨', 'Toca cualquier cosa de abajo y empieza a sumar.'];
+}
+function scoreHero() {
+  const { parts, pct } = dayScore(), [t, s] = scoreMsg(pct);
+  S.scores = S.scores || {}; const today = iso(new Date());
+  if (S.scores[today] !== pct) { S.scores[today] = pct; save(); }
+  let streak = 0, d = pct >= 70 ? today : addDays(today, -1);
+  while ((S.scores[d] || 0) >= 70) { streak++; d = addDays(d, -1); }
+  const r = 52, c = 2 * Math.PI * r, o = c * (1 - pct / 100);
+  return `<section class="scorehero ${pct >= 100 ? 'gold' : ''}"><div class="aurora"></div>
+    <div class="sc-ring"><svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="${r}" class="rbg"/><circle cx="60" cy="60" r="${r}" class="rfg" stroke-dasharray="${c.toFixed(1)}" stroke-dashoffset="${o.toFixed(1)}" transform="rotate(-90 60 60)"/></svg><b>${pct}<small>%</small></b></div>
+    <div class="sc-txt"><p class="eyebrow">Tu día</p><h2>${t}</h2><p>${s}</p>${streak ? `<span class="streak">🔥 ${streak} día${streak > 1 ? 's' : ''} seguido${streak > 1 ? 's' : ''} por encima del 70 %</span>` : ''}</div>
+    <div class="sc-parts">${parts.map(p => `<span class="${p.v >= 1 ? 'full' : ''}" title="${p.n}">${p.e}<i style="--v:${Math.round(p.v * 100)}%"></i></span>`).join('')}</div></section>`;
+}
+
+/* Confeti (canvas) */
+function confetti(ms = 2600) {
+  let cv = $('#confetti'); if (!cv) { cv = document.createElement('canvas'); cv.id = 'confetti'; document.body.appendChild(cv); }
+  const ctx = cv.getContext('2d'), W = cv.width = innerWidth, H = cv.height = innerHeight;
+  const cols = ['#ff7aa8', '#ffd36e', '#a98bf0', '#8fd3b0', '#8ec3f5', '#ffffff', '#ffab91'];
+  const ps = Array.from({ length: 140 }, () => ({ x: W / 2 + (Math.random() - .5) * 80, y: H * .62, vx: (Math.random() - .5) * 15, vy: -Math.random() * 17 - 6, s: 5 + Math.random() * 7, r: Math.random() * 6, vr: (Math.random() - .5) * .4, c: cols[Math.floor(Math.random() * cols.length)] }));
+  const t0 = performance.now();
+  (function frame(t) {
+    const k = t - t0; ctx.clearRect(0, 0, W, H);
+    for (const p of ps) { p.vy += .42; p.vx *= .99; p.x += p.vx; p.y += p.vy; p.r += p.vr; ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.r); ctx.globalAlpha = clamp(1 - (k - ms * .6) / (ms * .4), 0, 1); ctx.fillStyle = p.c; ctx.fillRect(-p.s / 2, -p.s / 3, p.s, p.s * .6); ctx.restore(); }
+    if (k < ms) requestAnimationFrame(frame); else ctx.clearRect(0, 0, W, H);
+  })(t0);
+  if (navigator.vibrate) navigator.vibrate([40, 40, 80]);
+}
+
+/* Celebra una sola vez al día cada logro (al abrir la app no repite los que ya estaban hechos) */
+let celebInit = false;
+function checkCelebrations() {
+  const today = iso(new Date()); S.cel = S.cel || {};
+  const r = ROUTINE.find(x => x.dow === (new Date().getDay() + 6) % 7 + 1), hd = S.habits[today] || {};
+  const conds = [
+    ['gym', r && r.ex.every(e => logToday(e.id)), '💪 ¡Entreno completo! Qué bestia'],
+    ['food', SLOTS.every(s => (dayData(today).done || {})[s.id]), '🍽️ ¡Menú del día completado!'],
+    ['habits', HABITS.every(([k]) => hd[k]), '✨ ¡Todos los hábitos hechos!'],
+    ['crm', contactsToday() >= S.crm.goal, '💼 ¡Objetivo de RUNMODE cumplido!'],
+    ['perfect', dayScore().pct >= 100, '👑 ¡DÍA PERFECTO!']
+  ];
+  let fire = null;
+  for (const [k, ok, msg] of conds) { const key = today + k; if (ok && !S.cel[key]) { S.cel[key] = 1; save(); if (celebInit) fire = msg; } }
+  celebInit = true;
+  if (fire) { confetti(); toast(fire); }
+}
+function splash() {
+  try { if (sessionStorage.getItem('splash')) return; sessionStorage.setItem('splash', '1'); } catch (e) { /* sin sessionStorage */ }
+  const el = document.createElement('div'); el.id = 'splash';
+  el.innerHTML = `<div><div class="logo">✨</div><h1>Mi Plan</h1><p>${greeting().replace(/&[a-z#0-9]+;/g, '')}</p></div>`;
+  document.body.appendChild(el); setTimeout(() => el.classList.add('out'), 1100); setTimeout(() => el.remove(), 1700);
+}

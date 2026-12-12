@@ -1,5 +1,5 @@
 /* =========================================================
-   CLIENTES (para Ramón): leads, seguimientos y mensajes
+   CLIENTES (para RUNMODE): leads, seguimientos y mensajes
    ========================================================= */
 'use strict';
 
@@ -17,11 +17,11 @@ function crmStreak() {
 function dueLeads() { const t = iso(new Date()); return S.leads.filter(l => isOpen(l) && l.next && l.next <= t); }
 
 function fill(tpl, l) {
-  const pitch = S.crm.pitch.trim() || '[qué ofrece Ramón]', me = (S.settings.name || '').trim();
+  const pitch = S.crm.pitch.trim() || '[qué ofrece RUNMODE]', me = (S.settings.name || '').trim();
   return tpl.replace(/\{nombre\}/g, l.name.split(' ')[0]).replace(/\{negocio\}/g, l.biz || 'vuestro negocio').replace(/\{pitch\}/g, pitch).replace(/\{yo\}/g, me ? `soy ${me}` : 'te escribo');
 }
 const TEMPLATES = [
-  ['👋 Primer contacto', 'Hola {nombre}, {yo} de parte de Ramón. Ayudamos a negocios como {negocio}: {pitch}. ¿Te cuento en 2 minutos cómo podría encajar? 😊'],
+  ['👋 Primer contacto', 'Hola {nombre}, {yo} de parte de RUNMODE. Ayudamos a negocios como {negocio}: {pitch}. ¿Te cuento en 2 minutos cómo podría encajar? 😊'],
   ['🔔 Seguimiento', 'Hola {nombre}, te escribí hace unos días (te contaba que {pitch}). Sé que vais con mil cosas: ¿te viene bien que te lo cuente rápido esta semana? Si no es para vosotros, sin problema 🙂'],
   ['☕ Tras la reunión', 'Gracias por el rato, {nombre}. Como hablamos, te paso un resumen y los siguientes pasos para {negocio}. ¿Lo vemos y lo dejamos cerrado?'],
   ['🤝 Cierre', '{nombre}, ¿qué te parece si arrancamos con {negocio}? Te dejo las opciones y lo cerramos esta semana.']
@@ -79,11 +79,11 @@ function viewClientes() {
       <input id="lName" data-keep="lName" type="text" placeholder="Nombre *"><input id="lBiz" data-keep="lBiz" type="text" placeholder="Negocio o empresa">
       <input id="lContact" data-keep="lContact" type="text" placeholder="Teléfono, email o Instagram">
       <div class="row"><button class="btn main" data-act="ladd">Guardar</button><button class="btn ghost" data-act="lform">Cancelar</button></div></section>` : '';
-  return `<header class="top"><div><p class="eyebrow">Clientes</p><h1>Para Ramón 💼</h1></div><button class="btn main sm" data-act="lform">+ Contacto</button></header>
+  return `<header class="top"><div><p class="eyebrow">Clientes</p><h1>Para RUNMODE 💼</h1></div><button class="btn main sm" data-act="lform">+ Contacto</button></header>
   <section class="card hero crm">${ring(n / goal, `${n}/${goal}`, 'contactos hoy')}
     <p class="hsub">${n >= goal ? '¡Objetivo del día cumplido! 🎉' : `Te faltan ${goal - n} para tu objetivo de hoy.`}${streak ? ` · 🔥 ${streak} día${streak > 1 ? 's' : ''} seguidos` : ''}</p>
     <div class="row"><button class="btn glass" data-act="lquick">＋ He contactado a alguien</button></div></section>
-  <section class="card"><label class="fld">En una frase, ¿qué ofrece Ramón? (se usa en los mensajes)<input id="pitch" type="text" value="${esc(S.crm.pitch)}" placeholder="Ej: crear páginas web para negocios locales"></label>
+  <section class="card"><label class="fld">En una frase, ¿qué ofrece RUNMODE? (se usa en los mensajes)<input id="pitch" type="text" value="${esc(S.crm.pitch)}" placeholder="Ej: crear páginas web para negocios locales"></label>
     <label class="fld">Objetivo de contactos al día<input id="crmGoal" type="number" inputmode="numeric" value="${goal}"></label></section>
   ${form}
   <div class="chips scroll">${filters}</div>

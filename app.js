@@ -343,6 +343,7 @@ function render() {
   // recupera lo que estabas escribiendo si se vuelve a pintar la pantalla
   main.querySelectorAll('[data-keep]').forEach(el => { const k = ui.keep[el.dataset.keep]; if (k !== undefined) el.value = k; });
   window.scrollTo(0, y);
+  if (typeof checkCelebrations === 'function') checkCelebrations();
 }
 
 function bar(label, val, tgt, cls, unit) {
