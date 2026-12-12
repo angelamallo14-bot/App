@@ -54,6 +54,7 @@ function viewHoy() {
 
   return `<header class="top hoyh"><div><p class="eyebrow">${fechaLarga(today)}</p><h1>${greeting()} ✨</h1></div><button class="gear" data-act="go" data-v="ajustes" aria-label="Ajustes">${ICONS.gear}</button></header>
     ${scoreHero()}
+    <button class="wrapbanner" data-act="wrapped"><span class="wb-e">🎞️</span><span><b>Tu semana, Wrapped</b><small>Toca para ver tu resumen en historias</small></span><span class="wb-a">▶</span></button>
     <div class="masonry hoy">${quote}${baliTile}${gymTile}${agendaTile}${foodTile}${habitTile}${sleepTile}${crmTile}${tipTile}</div>
     <button class="btn wide ghost" data-act="go" data-v="plan|tablero">🖼️ Ver mi tablero</button>`;
 }

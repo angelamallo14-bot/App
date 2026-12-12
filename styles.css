@@ -306,3 +306,21 @@ body::before { content: ""; position: fixed; inset: -20%; z-index: -1; pointer-e
 #splash.out { opacity: 0; transform: scale(1.08); pointer-events: none; } #splash .logo { font-size: 4rem; animation: pop .8s both, float 2s ease-in-out infinite; } #splash h1 { font-size: 2.4rem; margin-top: 6px; } #splash p { opacity: .9; margin-top: 4px; }
 @keyframes float { 50% { transform: translateY(-8px); } }
 @media (prefers-reduced-motion: reduce) { * { animation: none !important; } }
+
+/* ================= Wrapped ================= */
+.wrapbanner { width: 100%; display: flex; align-items: center; gap: 12px; padding: 14px 16px; margin-bottom: 14px; border-radius: 22px; text-align: left; color: #fff; background: linear-gradient(120deg, #1f1546, #6a3fd1 55%, #ff6a9a); box-shadow: 0 10px 28px rgba(106, 63, 209, .35); position: relative; overflow: hidden; }
+.wrapbanner::after { content: ""; position: absolute; inset: 0; background: linear-gradient(100deg, transparent 30%, rgba(255,255,255,.3) 50%, transparent 70%); transform: translateX(-120%); animation: shine 3.5s infinite; }
+@keyframes shine { 60%, 100% { transform: translateX(120%); } }
+.wrapbanner span:nth-child(2) { flex: 1; } .wrapbanner b { display: block; font-family: ui-serif, Georgia, serif; font-size: 1.1rem; } .wrapbanner small { opacity: .85; font-size: .78rem; } .wb-e { font-size: 1.8rem; } .wb-a { font-size: 1.2rem; opacity: .9; }
+.wrap { position: fixed; inset: 0; z-index: 55; color: #fff; display: flex; flex-direction: column; justify-content: center; text-align: center; padding: 70px 26px 40px; user-select: none; }
+.wrap.g1 { background: linear-gradient(160deg, #ff6a9a, #7b4de0); } .wrap.g2 { background: linear-gradient(160deg, #7b4de0, #2d1a73); } .wrap.g3 { background: linear-gradient(160deg, #ff9a6a, #e0457b); }
+.wrap.g4 { background: linear-gradient(160deg, #1f1546, #5b3fb0); } .wrap.g5 { background: linear-gradient(160deg, #3fb58a, #1f6f87); } .wrap.g6 { background: linear-gradient(160deg, #e0457b, #7a1f5c); }
+.wrap.g7 { background: linear-gradient(160deg, #3fa7d6, #5b3fb0); } .wrap.g8 { background: linear-gradient(160deg, #ffb347, #e0457b); } .wrap.g9 { background: linear-gradient(160deg, #1fb58a, #0f6f7a); } .wrap.g10 { background: linear-gradient(160deg, #ffb347, #ff6a9a 45%, #7b4de0); }
+.wbars { position: absolute; top: calc(14px + env(safe-area-inset-top)); left: 14px; right: 14px; display: flex; gap: 4px; }
+.wbars i { flex: 1; height: 3px; border-radius: 3px; background: rgba(255,255,255,.35); overflow: hidden; position: relative; }
+.wbars i.done::after, .wbars i.now::after { content: ""; position: absolute; inset: 0; background: #fff; } .wbars i.now::after { transform-origin: left; animation: fill 5.2s linear forwards; } @keyframes fill { from { transform: scaleX(0); } }
+.wx { position: absolute; top: calc(26px + env(safe-area-inset-top)); right: 14px; width: 38px; height: 38px; border-radius: 50%; background: rgba(255,255,255,.2); color: #fff; font-size: 1rem; }
+.wbody { animation: wIn .6s cubic-bezier(.2, 1.1, .3, 1) both; } @keyframes wIn { from { opacity: 0; transform: translateY(26px) scale(.94); } }
+.wrap .eyebrow { color: rgba(255,255,255,.85); font-size: .9rem; } .wbig { font-family: ui-serif, 'New York', Georgia, serif; font-size: min(26vw, 7.5rem); font-weight: 800; line-height: 1.05; margin: 10px 0 14px; text-shadow: 0 6px 30px rgba(0,0,0,.25); text-transform: capitalize; }
+.wbig.ttl { font-size: 6rem; animation: float 2s ease-in-out infinite; } .wtext { font-size: 1.1rem; line-height: 1.4; max-width: 340px; margin: 0 auto; opacity: .95; } .wtext.wt { font-family: ui-serif, Georgia, serif; font-size: 1.9rem; font-weight: 700; }
+.wrap .btn.glass { margin-top: 26px; width: auto; padding: 12px 24px; flex: none; }
