@@ -341,7 +341,7 @@ const ICONS = {
 function render() {
   const y = window.scrollY;
   const main = $('#main');
-  main.innerHTML = ({ hoy: viewHoy, dieta: viewDieta, feed: viewFeed, gym: viewGym, plan: viewPlan, sueno: viewSueno, clientes: viewClientes, ajustes: viewAjustes })[ui.tab]();
+  main.innerHTML = ({ hoy: viewHoy, dieta: viewDieta, feed: viewFeed, ia: viewIA, gym: viewGym, plan: viewPlan, sueno: viewSueno, clientes: viewClientes, ajustes: viewAjustes })[ui.tab]();
   document.querySelectorAll('.tabbar button').forEach(b => b.classList.toggle('on', b.dataset.tab === ui.tab));
   main.dataset.tab = ui.tab;
   if (ui.tab === 'feed') feedInit();

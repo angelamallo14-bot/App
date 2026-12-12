@@ -49,16 +49,18 @@ function viewHoy() {
       ${over ? `<p class="late tsub">⏰ ${over} tarea${over > 1 ? 's' : ''} atrasada${over > 1 ? 's' : ''}</p>` : ''}</div>`;
   const crmTile = `<div class="tile t-crm" data-act="go" data-v="clientes"><small>Clientes · RUNMODE</small><div class="ringrow">${ringMini(contactsToday() / S.crm.goal, contactsToday() + '/' + S.crm.goal)}<div><b>${due}</b><span>seguimiento${due === 1 ? '' : 's'} hoy</span></div></div></div>`;
   const habitTile = `<div class="tile t-habits"><small>Hábitos · ${hcount}/${HABITS.length}</small><ul class="shop its">${HABITS.map(([k, t]) => `<li class="it ${hd[k] ? 'on' : ''}"><label><input type="checkbox" data-hab="${k}" ${hd[k] ? 'checked' : ''}><span class="cb"></span><span class="nm">${t}</span></label></li>`).join('')}</ul></div>`;
+  const iaNl = iaNextLesson(), iaDueN = iaDue().length;
+  const iaTile = `<div class="tile t-ia" data-act="go" data-v="ia"><small>Academia IA</small><h3>${iaLevel()[0]}</h3><p class="tsub">${iaNl ? 'Siguiente: ' + esc(iaNl.t) : '¡Camino completado!'}</p>${iaDueN ? `<p class="tsub">🔁 ${iaDueN} tarjeta${iaDueN > 1 ? 's' : ''} para repasar</p>` : ''}</div>`;
   const tipTile = tips ? `<div class="tile t-tip" data-act="go" data-v="gym"><small>Tu coach</small><p>${tips.e} ${esc(tips.t)}</p></div>` : '';
   const quote = `<div class="tile t-quote"><p>${esc(QUOTES[qi])}</p></div>`;
 
   return `<header class="top hoyh"><div><p class="eyebrow">${fechaLarga(today)}</p><h1>${greeting()} ✨</h1></div><button class="gear" data-act="go" data-v="ajustes" aria-label="Ajustes">${ICONS.gear}</button></header>
-    <div class="chips scroll quick"><button class="chip sm" data-act="dump">🧠 Vaciar la cabeza</button><button class="chip sm" data-act="go" data-v="sueno">🌙 Sueño</button><button class="chip sm" data-act="go" data-v="clientes">💼 RUNMODE</button><button class="chip sm" data-act="go" data-v="feed">✨ Para ti</button></div>
+    <div class="chips scroll quick"><button class="chip sm" data-act="dump">🧠 Vaciar la cabeza</button><button class="chip sm" data-act="go" data-v="ia">🎓 Academia IA</button><button class="chip sm" data-act="go" data-v="sueno">🌙 Sueño</button><button class="chip sm" data-act="go" data-v="clientes">💼 RUNMODE</button><button class="chip sm" data-act="go" data-v="feed">✨ Para ti</button></div>
     ${ahoraHero()}
     ${suppRow()}
     ${scoreHero()}
     <button class="wrapbanner" data-act="wrapped"><span class="wb-e">🎞️</span><span><b>Tu semana, Wrapped</b><small>Toca para ver tu resumen en historias</small></span><span class="wb-a">▶</span></button>
-    <div class="masonry hoy">${quote}${baliTile}${gymTile}${agendaTile}${foodTile}${habitTile}${sleepTile}${crmTile}${tipTile}</div>
+    <div class="masonry hoy">${quote}${baliTile}${gymTile}${agendaTile}${foodTile}${habitTile}${iaTile}${sleepTile}${crmTile}${tipTile}</div>
     <button class="btn wide ghost" data-act="go" data-v="plan|tablero">🖼️ Ver mi tablero</button>`;
 }
 
@@ -89,6 +91,7 @@ function dayScore() {
   const hd = S.habits[today] || {};
   parts.push({ k: 'habits', n: 'Hábitos', e: '✨', v: HABITS.filter(([k]) => hd[k]).length / HABITS.length });
   parts.push({ k: 'crm', n: 'RUNMODE', e: '💼', v: Math.min(1, contactsToday() / S.crm.goal) });
+  parts.push({ k: 'ia', n: 'IA', e: '🎓', v: iaStudiedToday() ? 1 : 0 });
   const st = suppsToday(); parts.push({ k: 'supps', n: 'Suplementos', e: '💊', v: ((st.hierro ? 1 : 0) + (st.magnesio ? 1 : 0)) / 2 });
   const rt = S.sleep.routine[today] || {}, nk = Object.keys(rt).filter(k => k[0] === 'n').length;
   parts.push({ k: 'sleep', n: 'Noche', e: '🌙', v: Math.min(1, nk / NIGHT.length) });

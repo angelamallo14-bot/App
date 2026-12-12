@@ -62,6 +62,8 @@ function wrapSlides() {
     if (w.habits) slide('g7', 'Hábitos', w.habits, `hábitos cumplidos${w.habitBest ? `. Tu favorito: ${w.habitBest[1]}` : ''}.`, true);
     if (w.bestDay) slide('g8', 'Tu mejor día', dname(w.bestDay[0]), `con un ${w.bestDay[1]} % de tu día. Media de la semana: ${w.avgScore} %.`);
   }
+  const ia = Object.entries(iaS().days).filter(([k]) => w.days.includes(k)).reduce((a, [, v]) => [a[0] + v.l, a[1] + v.c], [0, 0]);
+  if (ia[0] + ia[1]) slide('g7', 'Academia IA', ia[0], `lecciones de IA y ${ia[1]} tarjetas repasadas. Así se hace una experta.`, true);
   const bd = baliDays(), bp = baliProgress();
   slide('g9', 'Y ahora…', bd > 0 ? bd : '🌴', bd > 0 ? `días para Bali, con el ${bp.pct} % de la lista hecha. ${bp.pct < 50 ? 'Hay tiempo, pero toca ir tachando.' : 'Vas genial.'}` : '¡Disfruta Bali!');
   S_.push({ bg: 'g10', eyebrow: 'Tu título de la semana', big: '👑', text: wrapTitle(w), title: true });

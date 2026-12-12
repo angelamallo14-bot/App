@@ -37,6 +37,9 @@ function nextActions() {
   if (r && r.ex.some(e => !logToday(e.id))) add('💪', `Hoy toca gym: ${r.short}`, `${r.ex.length} ejercicios. Empieza por el primero y ya está.`, { type: 'go', tab: 'gym' }, 'Ir al gym →');
   const bi = baliItems().filter(i => !S.bali.checks[i.id] && i.d).sort((a, b) => a.d.localeCompare(b.d))[0];
   if (bi) add('🌴', bi.t, `Bali · antes del ${fromIso(bi.d).getDate()} de ${MESES[fromIso(bi.d).getMonth()]}`, { type: 'bali', id: bi.id });
+  const due = iaDue().length, nl = iaNextLesson();
+  if (due >= 3) add('🔁', `Repasa ${due} tarjetas de IA`, 'Cinco minutos de repaso espaciado y no se te olvida nada.', { type: 'go', tab: 'ia', sub: { iaView: 'review' } }, 'Repasar →');
+  if (!iaStudiedToday() && nl) add('🎓', `10 minutos de IA: ${nl.t}`, 'Una lección al día te hace experta. Solo una.', { type: 'go', tab: 'ia', sub: { iaView: 'lesson', iaLesson: nl.id } }, 'Estudiar →');
   const hd = S.habits[today] || {}, hp = HABITS.find(([k]) => !hd[k]);
   if (hp) add(hp[1].split(' ')[0], hp[1].replace(/^\S+\s/, ''), 'Un hábito pequeño que suma al día.', { type: 'habit', k: hp[0] });
   if (h >= 22 || h < 5) add('😴', 'Ve cerrando el día', 'Móvil a cargar lejos de la cama y modo sueño activado.', { type: 'go', tab: 'sueno' }, 'Ver mi noche →');
@@ -54,7 +57,7 @@ function applyNext(a) {
     case 'meal': { const c = computeDay(today), m = c.meals.find(x => x.slot.id === a.slot); dayData(today).done[a.slot] = { k: m.k, p: m.p, f: m.f }; break; }
     case 'bali': S.bali.checks[a.id] = true; break;
     case 'habit': (S.habits[today] = S.habits[today] || {})[a.k] = true; break;
-    case 'go': go(a.tab); return false;
+    case 'go': go(a.tab, a.sub); return false;
   }
   save(); return true;
 }

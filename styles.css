@@ -414,3 +414,16 @@ h1, .tile h3, .calh h2, .wrapbanner b { font-weight: 400; letter-spacing: -.01em
 :root[data-theme="dark"] .btn.glass2 { background: rgba(255,255,255,.18); color: #fff; border: 1px solid rgba(255,255,255,.4); }
 :root[data-theme="dark"] .fdo:disabled { background: rgba(255,255,255,.25); color: #fff; }
 .t-sleep b { font-size: 1.15rem !important; white-space: nowrap; } .t-sleep .two2 { gap: 10px; } .dumplist small { text-transform: none; }
+
+/* ================= Academia IA ================= */
+.iahero { background: linear-gradient(135deg, #3b2a8a, #b06ae8 55%, #ff6a9a); } .iahero .iabtns { grid-column: 1 / -1; z-index: 1; display: flex; gap: 8px; } .iahero .iabtns .btn { flex: 1; }
+.t-ia { background: linear-gradient(150deg, #cfe8ff, #8ec3f5); cursor: pointer; }
+:root[data-theme="dark"] .t-ia { background-image: radial-gradient(90% 80% at 10% 5%, rgba(120,190,255,.75), transparent 62%), radial-gradient(80% 70% at 95% 95%, rgba(110,70,210,.9), transparent 60%); }
+.modh { display: flex; gap: 12px; align-items: center; margin-bottom: 8px; } .modh > div { flex: 1; } .modh h2 { margin: 0; font-family: var(--serif); font-weight: 400; font-size: 1.3rem; } .me { font-size: 1.8rem; }
+.lessons { list-style: none; margin: 0; padding: 0; } .lessons li { border-top: 1px solid var(--line); } .lessons button { width: 100%; display: flex; gap: 12px; align-items: center; padding: 13px 0; text-align: left; font-weight: 600; } .lessons button span:nth-child(2) { flex: 1; } .lk { width: 24px; height: 24px; display: grid; place-items: center; border-radius: 50%; border: 2px solid var(--line); font-size: .8rem; } .lessons li.on .lk { background: var(--ok); border-color: var(--ok); color: #05261a; } .lessons em { font-style: normal; color: var(--mute); }
+.lp { font-size: 1rem; line-height: 1.55; margin: 0 0 12px; } .keybox { margin-top: 6px; padding: 14px; border-radius: 16px; background: var(--lil-soft); } .keybox p { margin-top: 4px; font-weight: 600; }
+.mini-card { padding: 12px; border-radius: 14px; background: var(--pri-soft); margin-top: 10px; } .mini-card p { margin-top: 4px; font-size: .9rem; opacity: .9; }
+.qz .fopt { color: var(--ink); background: var(--card); border: 1px solid var(--line); } .qz { margin-top: 10px; }
+.rcard { padding: 24px 20px; border-radius: 28px; color: #fff; text-align: center; background: radial-gradient(80% 70% at 15% 10%, rgba(255,120,170,.7), transparent 65%), radial-gradient(70% 60% at 90% 90%, rgba(106,77,224,.9), transparent 60%), #17101f; border: 1px solid rgba(255,255,255,.18); min-height: 340px; display: flex; flex-direction: column; justify-content: center; gap: 14px; }
+.rq { font-family: var(--serif); font-size: 1.7rem; line-height: 1.15; } .ra { padding: 14px; border-radius: 16px; background: rgba(255,255,255,.16); font-size: 1rem; line-height: 1.45; } .two3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; } .rcard small { opacity: .75; }
+.rcard .btn { color: inherit; } .rcard .btn.white { color: #2a0f1b; }
